@@ -15,7 +15,7 @@ RUN GIT_SHA="${GIT_SHA:-$(git rev-parse --short HEAD)}" \
     GIT_COMMIT_TIME="${GIT_COMMIT_TIME:-$(git log -1 --format=%cI)}" \
     npm run build
 
-FROM eclipse-temurin:21.0.13_9-jdk-noble@sha256:114cabb73033ca4ce7ceec3deb62396bc1b716282bae051ed3c1d82e38fcab2d AS server
+FROM eclipse-temurin:21.0.13.1_2-jdk-noble@sha256:5f9489c60984e9715afba8e7da353e9d78d2a38c0517662f5cc29fc8094efe1f AS server
 WORKDIR /src
 COPY gradlew settings.gradle.kts build.gradle.kts gradle.properties *gradle.lockfile ./
 COPY gradle/ gradle/
@@ -24,7 +24,7 @@ COPY engine/ engine/
 COPY server/ server/
 RUN ./gradlew :server:installDist --no-daemon --dependency-verification strict
 
-FROM eclipse-temurin:21.0.13_9-jre-noble@sha256:0eda5830ed7b669abc246a8dc520ea8a23cab06f9a8d4b6964109e2f2394e46f AS runtime
+FROM eclipse-temurin:21.0.13.1_2-jre-noble@sha256:897ec01ae1350622de0d5393a48a4ffffee8fe1609f248f4389578b919eaf9f5 AS runtime
 # APT can warn yet return success when an index fetch fails. Fail on any such error,
 # avoid hiding DNS stalls behind bootstrap retries, and retain signature/TLS verification.
 ARG ASTRID_UBUNTU_MIRROR=""
