@@ -19,7 +19,7 @@ a pass gate and the page says so.
      was written to the server.
 3. For all eight parts they answer wrongly (the first is already done) and press **Continue**.
    - *Expected*: each **Continue** shows "Part N of 8"; after the eighth, the "Practice complete"
-     heading holds focus and the text says it is not a mastery judgment; eight attempts written.
+     heading holds focus and the summary explains that one activity can contribute to several results; eight attempts written.
 4. They reload.
    - *Expected*: the completed summary shows again with no new writes.
 

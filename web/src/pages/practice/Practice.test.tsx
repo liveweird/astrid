@@ -273,8 +273,10 @@ it("records support before revealing it, permits retries after wrong answers, an
 
   const summary = await screen.findByRole("heading", { name: "Practice complete" });
   await waitFor(() => expect(summary).toHaveFocus());
-  expect(screen.getByText("This records what you attempted, not a mastery judgment.")).toBeVisible();
-  expect(screen.getByRole("article", { name: /book · meaning/ })).toHaveTextContent("0 fully met");
+  expect(screen.getByText("An activity can contribute to more than one result.")).toBeVisible();
+  expect(screen.getByRole("article", { name: /book · meaning/ })).toHaveTextContent(
+    "0 of 1 answer met all checks",
+  );
   expect(screen.getByRole("article", { name: /book · meaning/ })).toHaveTextContent("1 target not met");
 });
 

@@ -12,6 +12,8 @@
    - *Expected*: Full authored teaching remains accessible, English labels/scenes remain English, and Danish passages and forms retain Danish language markup.
 3. Complete every authored matching, reading, choice, recall and supplied-order activity using its exact bank.
    - *Expected*: All 23 activities use only E045–E051, assessment scenes are exactly the minimal car/train cues, activity 6.2 reveals no English action answer, role-specific reading results remain separate, and reload preserves the frozen summary.
+4. In **Waiting at the station**, open the answer details for **To the station or at the station** with the keyboard.
+   - *Expected*: The learner-facing title names the result and both answer views are available on demand.
 
 ## Scenario: P3 partial matching remains unknown until corrected and replays one saved board
 
@@ -26,8 +28,8 @@
    - *Expected*: The exact minimal English car scene stays visible and the Danish input remains separately labelled.
 2. Submit taught infinitive køre, unknown bil and multiword kører hjem in separate retries.
    - *Expected*: Known wrong may continue, unknown and invalid one-word shape may not, and the shape feedback is explicit.
-3. Correct the response to kører.
-   - *Expected*: The saved correct response permits continuation.
+3. Correct the response to kører and finish the run.
+   - *Expected*: The saved correct response permits continuation. The car-journey result has a plain-language title and retains the original first and latest outcomes and retry count.
 
 ## Scenario: P3 whole spatial contrast records one scoped result without lexical credit
 
@@ -62,6 +64,8 @@
 2. Open the introduction and choose **Go to activity**, then complete the session.
    - *Expected*: The jump focuses the current activity heading.
    - *Expected*: Focus follows feedback and completion while the final summary remains accessible at enlarged text.
+3. Open a result’s answer details with the keyboard.
+   - *Expected*: The expanded details have no horizontal overflow or WCAG A/AA violations.
 
 ## Not covered here (and why)
 

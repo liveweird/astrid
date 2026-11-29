@@ -387,6 +387,10 @@ for (const profile of PROFILES) {
     expect(state.summary).toMatchObject({ attemptedItems: profile.count, completedItems: profile.count });
     expect(state.summary.rows).toHaveLength(profile.summaryRows);
     await expect(page.getByText(/^(Meaning (selection|recognition)|Bilingual matching)$/, { exact: true }).first()).toBeVisible();
+    if (profile.focus === "vocabulary-p1-s4") {
+      await expect(page.getByRole("article", { name: "Choosing the present verb form for drinking", exact: true })).toBeVisible();
+      await expect(page.getByRole("article", { name: "Writing the present verb form for drinking", exact: true })).toBeVisible();
+    }
     await page.reload();
     expect((await stateFor(page)).summary).toEqual(state.summary);
 

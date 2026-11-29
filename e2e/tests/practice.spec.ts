@@ -66,7 +66,7 @@ test("practice keeps saved feedback on refresh and completes without a pass gate
     }
   }
   await expect(page.getByRole("heading", { name: "Practice complete", exact: true })).toBeFocused();
-  await expect(page.getByText(/not a mastery judgment/)).toBeVisible();
+  await expect(page.getByText("An activity can contribute to more than one result.")).toBeVisible();
   expect(writes).toBe(8);
   await page.reload();
   await expect(page.getByRole("heading", { name: "Practice complete", exact: true })).toBeVisible();

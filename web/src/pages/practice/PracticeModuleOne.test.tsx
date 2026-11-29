@@ -346,7 +346,12 @@ it("offers S05 after S04 without claiming a targeted review", async () => {
   expect(await screen.findByRole("button", { name: "Repeat this session" })).toBeVisible();
   expect(screen.getByText("One-thing reference word selection")).toBeVisible();
   expect(screen.getByText("One-thing reference word recall")).toBeVisible();
-  expect(screen.getAllByText("2/2 continued · 2 answers · 0 retries")).toHaveLength(2);
+  for (const name of ["One-thing reference selection", "One-thing reference recall"]) {
+    const result = screen.getByRole("article", { name });
+    expect(result).toHaveTextContent("2/2 continued");
+    expect(result).toHaveTextContent("2 answers");
+    expect(result).toHaveTextContent("0 retries");
+  }
   expect(screen.getByRole("button", { name: "Next: Using present verb forms" })).toBeVisible();
   expect(screen.queryByRole("button", { name: "Start selected review" })).not.toBeInTheDocument();
 });

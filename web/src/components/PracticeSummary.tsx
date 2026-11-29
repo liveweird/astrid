@@ -1,8 +1,9 @@
-import { Box, Button, Checkbox, Divider, Group, Paper, SimpleGrid, Stack, Text, Title } from "@mantine/core";
+import { Box, Button, Checkbox, Group, Stack, Text, Title } from "@mantine/core";
 import type { RefObject } from "react";
 import type { PracticeSession, PracticeSummaryRow } from "../api/models";
 import { isVocabularyPractice } from "../pages/practice/vocabularyPracticeRun";
-import classes from "../theme.module.css";
+import classes from "./PracticeSummary.module.css";
+import { practiceResultTitle } from "./practiceResultTitle";
 
 const OUTCOME_LABELS = [
   ["targetMet", "target met"],
@@ -25,12 +26,20 @@ function OutcomeSummary({ row, kind }: { row: PracticeSummaryRow; kind: "firstOu
     .filter(([key]) => (values[key] ?? 0) > 0)
     .map(([key, label]) => `${values[key]} ${label}`);
   return (
-    <Box>
+    <Box className={classes.outcomeSummary}>
       <Text size="sm" fw={650}>{kind === "firstOutcomes" ? "First answers" : "Latest answers"}</Text>
-      <Text size="sm">{values.fullyMet} fully met</Text>
-      <Text size="sm">{details.join(" · ")}</Text>
+      <Text size="sm">{values.fullyMet} met every recorded check</Text>
+      {details.length > 0 && <Text size="sm" c="dimmed">{details.join(" · ")}</Text>}
     </Box>
   );
+}
+
+function answerCount(count: number) {
+  return count === 1 ? "answer" : "answers";
+}
+
+function itemCount(count: number) {
+  return count === 1 ? "item" : "items";
 }
 
 function practiceTargetKey(row: PracticeSummaryRow) {
@@ -82,7 +91,7 @@ const GRAMMAR_TARGET_KINDS: Record<string, string> = {
 };
 
 function targetKind(row: PracticeSummaryRow) {
-  if (row.readingTarget) return `Explicit ${row.readingRole ?? "reading"} facts`;
+  if (row.readingTarget) return "Reading comprehension";
   if (row.assessmentMode === "matching") return "Bilingual matching";
   const scoped = SCOPED_TARGET_KINDS[`${row.targetScopeId ?? ""}:${row.assessmentMode ?? ""}`];
   if (scoped) return scoped;
@@ -115,62 +124,109 @@ export default function PracticeSummary({
   const vocabularyPractice = isVocabularyPractice(session);
   const canSelectReview = !moduleOne && !cumulativeReview && !vocabularyPractice;
   return (
-    <Stack gap="lg">
-      <Box>
-        <Title ref={headingRef} tabIndex={-1} order={2}>Practice complete</Title>
-        <Text c="dimmed">This records what you attempted, not a mastery judgment.</Text>
-      </Box>
-      <Paper withBorder p="lg">
-        <SimpleGrid minColWidth="min(100%, 9rem)">
-          <Box><Text fw={700} size="xl">{session.summary.completedItems}</Text><Text size="sm" c="dimmed">continued</Text></Box>
-          <Box><Text fw={700} size="xl">{session.summary.attemptedItems}</Text><Text size="sm" c="dimmed">attempted</Text></Box>
-          <Box><Text fw={700} size="xl">{session.summary.attemptCount}</Text><Text size="sm" c="dimmed">answers</Text></Box>
-          <Box><Text fw={700} size="xl">{session.summary.retryCount}</Text><Text size="sm" c="dimmed">retries</Text></Box>
-        </SimpleGrid>
-      </Paper>
-      <SimpleGrid minColWidth="min(100%, 22rem)">
-        {session.summary.rows.map((row) => (
-          <Paper
-            component="article"
-            aria-label={row.label}
-            className={classes.summaryCard}
-            key={`${practiceTargetKey(row)}-${row.assessmentRole ?? ""}`}
-            withBorder
-            p="lg"
-          >
-            <Stack gap="sm">
-              <Box>
-                <Title className={classes.summaryTitle} order={3} size="h4">{row.label}</Title>
-                <Text size="sm" fw={650}>{targetKind(row)}</Text>
-                {row.assessmentRole && (
-                  <Text size="sm" c="dimmed">
-                    {row.assessmentRole === "primary" ? "Primary assessment" : "Supporting assessment"}
+    <Stack className={classes.summary} gap="lg">
+      <header className={classes.completionHeader}>
+        <Box className={classes.headerCopy}>
+          <Title className={classes.pageTitle} ref={headingRef} tabIndex={-1} order={2}>Practice complete</Title>
+          <Text className={classes.intro} c="dimmed">
+            <span>Results reflect the answers you saved in this session.</span>{" "}
+            <span>An activity can contribute to more than one result.</span>
+          </Text>
+        </Box>
+        <dl className={classes.totalList}>
+          <div><dt>activities completed</dt><dd>{session.summary.completedItems} of {session.summary.plannedItems}</dd></div>
+          {session.summary.attemptedItems !== session.summary.completedItems && (
+            <div><dt>activities attempted</dt><dd>{session.summary.attemptedItems}</dd></div>
+          )}
+          <div>
+            <dt>answers saved</dt>
+            <dd>{session.summary.attemptCount}</dd>
+            {session.summary.retryCount > 0 && (
+              <dd className={classes.retryTotal}>Including {session.summary.retryCount} {session.summary.retryCount === 1 ? "retry" : "retries"}</dd>
+            )}
+          </div>
+        </dl>
+      </header>
+      <section className={classes.results} aria-label="Practice results">
+        {session.summary.rows.map((row) => {
+          const title = practiceResultTitle(row);
+          const targetKey = practiceTargetKey(row);
+          return (
+            <article
+              aria-label={title}
+              className={classes.resultRow}
+              key={`${targetKey}-${row.assessmentRole ?? ""}`}
+            >
+              <div className={classes.resultTop}>
+                <Box className={classes.resultIdentity}>
+                  <Title className={classes.summaryTitle} order={3} size="h4">{title}</Title>
+                  <Group gap="xs" mt={4}>
+                    <Text size="sm" fw={650}>{targetKind(row)}</Text>
+                    {row.assessmentRole && (
+                      <Text size="sm" c="dimmed">
+                        {row.assessmentRole === "primary" ? "Primary assessment" : "Supporting assessment"}
+                      </Text>
+                    )}
+                  </Group>
+                </Box>
+                <Box className={classes.latestResult}>
+                  <Text className={classes.latestLabel} size="sm" fw={650}>Latest result</Text>
+                  <Text className={classes.latestValue} fw={700}>
+                    {row.attemptedItems === 0 ? "No answers recorded" :
+                      `${row.latestOutcomes.fullyMet} of ${row.attemptedItems} ${answerCount(row.attemptedItems)} met all checks`}
                   </Text>
-                )}
-                <Text size="sm" c="dimmed">{row.advancedItems}/{row.plannedItems} continued · {row.attemptCount} answers · {row.retryCount} retries</Text>
-              </Box>
-              <Divider />
-              <SimpleGrid minColWidth="min(100%, 12rem)">
-                <OutcomeSummary row={row} kind="firstOutcomes" />
-                <OutcomeSummary row={row} kind="latestOutcomes" />
-              </SimpleGrid>
-              <Text size="sm" c="dimmed">
-                {row.firstWithSupport} first with support · {row.firstWithPriorExposure} {moduleOne
-                  ? cumulativeReview
-                    ? "with possible prior exposure in the saved cross-session snapshot"
-                    : "after teaching or earlier exposure in this run"
-                  : "with possible earlier exposure"}
-              </Text>
-              {canSelectReview && <Checkbox
-                  label={`Review ${row.label}`}
-                  checked={selectedTargets.has(practiceTargetKey(row))}
+                  {row.retryCount > 0 && (
+                    <Text className={classes.firstResult} size="sm" c="dimmed">
+                      First answers: {row.firstOutcomes.fullyMet} of {row.attemptedItems} met all checks
+                    </Text>
+                  )}
+                </Box>
+              </div>
+              {canSelectReview && (
+                <Checkbox
+                  className={classes.reviewChoice}
+                  label={`Review ${title}`}
+                  checked={selectedTargets.has(targetKey)}
                   disabled={busy}
-                  onChange={(event) => onToggleTarget(practiceTargetKey(row), event.currentTarget.checked)}
-                />}
-            </Stack>
-          </Paper>
-        ))}
-      </SimpleGrid>
+                  onChange={(event) => onToggleTarget(targetKey, event.currentTarget.checked)}
+                />
+              )}
+              <details className={classes.answerDetails}>
+                <summary className={classes.detailsSummary} aria-label={`Answer details for ${title}`}>Answer details</summary>
+                <div className={classes.detailsBody}>
+                  <div className={classes.rowFacts}>
+                    <Text component="span" size="sm" c="dimmed">{row.advancedItems}/{row.plannedItems} continued</Text>
+                    <Text component="span" size="sm" c="dimmed">{row.attemptCount} {answerCount(row.attemptCount)}</Text>
+                    <Text component="span" size="sm" c="dimmed">{row.retryCount} {row.retryCount === 1 ? "retry" : "retries"}</Text>
+                  </div>
+                  <Text size="sm" c="dimmed">
+                    The same answer can appear in more than one check below.
+                  </Text>
+                  <div className={classes.outcomeGrid}>
+                    <OutcomeSummary row={row} kind="firstOutcomes" />
+                    <OutcomeSummary row={row} kind="latestOutcomes" />
+                  </div>
+                  <div className={classes.supportDetails}>
+                    <Text size="sm">
+                      {row.firstWithSupport} first {answerCount(row.firstWithSupport)} used support
+                    </Text>
+                    <Text size="sm">
+                      {row.firstWithPriorExposure} first {answerCount(row.firstWithPriorExposure)} {moduleOne
+                        ? cumulativeReview
+                          ? "with possible prior exposure in the saved cross-session snapshot"
+                          : "after teaching or earlier exposure in this run"
+                        : "with possible earlier exposure"}
+                    </Text>
+                    <Text size="sm" c="dimmed">
+                      Lesson support opened for {row.lessonOpenedItems} {itemCount(row.lessonOpenedItems)}; hints opened for {row.hintOpenedItems} {itemCount(row.hintOpenedItems)}.
+                    </Text>
+                  </div>
+                </div>
+              </details>
+            </article>
+          );
+        })}
+      </section>
       {moduleOne && !cumulativeReview && (
         <Stack gap="xs">
           <Text size="sm" c="dimmed">These activities followed this session’s teaching. Experience from other practice runs is unknown.</Text>

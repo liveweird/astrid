@@ -84,7 +84,9 @@ export function PracticeHeading({ session, busy, onStartNew }: {
     <Group justify="space-between" align="start">
       <Box>
         <Title order={1} className={classes.practiceTitle}>{session.title}</Title>
-        <Text c="dimmed" maw="60ch" mt={4}>{session.followUp ? "A focused review" : "A short practice"} in {session.itemCount} {session.itemCount === 1 ? "part" : "parts"}. {knownAnswerRequired ? "Continue after a saved answer with a known outcome." : "Continue after any saved answer."}</Text>
+        {session.state !== "completed" && (
+          <Text c="dimmed" maw="60ch" mt={4}>{session.followUp ? "A focused review" : "A short practice"} in {session.itemCount} {session.itemCount === 1 ? "part" : "parts"}. {knownAnswerRequired ? "Continue after a saved answer with a known outcome." : "Continue after any saved answer."}</Text>
+        )}
         {session.followUp && <Button component="a" variant="subtle" px={0} href={`/practice?session=${encodeURIComponent(session.followUp.sourcePracticeSessionId)}`}>Source practice</Button>}
       </Box>
       <Button variant="subtle" color="gray" disabled={busy} onClick={onStartNew}>Start new practice</Button>

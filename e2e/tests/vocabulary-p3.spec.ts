@@ -313,6 +313,16 @@ for (const profile of PROFILES) {
     for (const role of profile.readingRoles) {
       expect(state.summary.rows.some((row) => row.readingRole === role)).toBe(true);
     }
+    if (profile.focus === "vocabulary-p3-s5") {
+      const contrast = page.getByRole("article", { name: "To the station or at the station", exact: true });
+      await expect(contrast.getByRole("heading", { name: "To the station or at the station", exact: true })).toBeVisible();
+      await expect(contrast.getByText("First answers", { exact: true })).toBeHidden();
+      const disclosure = contrast.locator("summary");
+      await expect(disclosure).toHaveAccessibleName("Answer details for To the station or at the station");
+      await disclosure.press("Enter");
+      await expect(contrast.getByText("First answers", { exact: true })).toBeVisible();
+      await expect(contrast.getByText("Latest answers", { exact: true })).toBeVisible();
+    }
     await page.reload();
     expect((await stateFor(page)).summary).toEqual(state.summary);
   });
@@ -379,6 +389,12 @@ test("P3 recall separates known wrong, unknown and one-word shape before correct
   await input.fill("kører");
   await page.getByRole("button", { name: "Check answer", exact: true }).click();
   await expect(page.getByRole("button", { name: "Continue", exact: true })).toBeEnabled();
+  const finished = await advance(page, state);
+  const recallResult = finished.summary.rows.find((row) => row.targetScopeId === "p3-kore-present");
+  expect(recallResult).toMatchObject({ firstOutcomes: { fullyMet: 0 }, latestOutcomes: { fullyMet: 1 }, retryCount: 3 });
+  const result = page.getByRole("article", { name: "Present verb form for a car journey", exact: true });
+  await expect(result.getByText("1 of 1 answer met all checks", { exact: true })).toBeVisible();
+  await expect(result.getByText("First answers: 0 of 1 met all checks", { exact: true })).toBeVisible();
 });
 
 test("P3 whole spatial contrast records one scoped result without lexical credit", async ({ page }) => {
@@ -525,6 +541,10 @@ for (const theme of ["light", "dark"] as const) {
       state = await advance(page, state);
     }
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe("32px");
+    await scan(page);
+    const result = page.getByRole("article").first();
+    await result.locator("summary").press("Enter");
+    await expect(result.getByText("First answers", { exact: true })).toBeVisible();
     await scan(page);
   });
 }

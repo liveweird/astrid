@@ -26,7 +26,7 @@ it("returns a completed library run to Vocabulary without offering a follow-up",
   }));
   renderWithProviders(<Practice />);
   expect(await screen.findByRole("heading", { name: "Practice complete" })).toBeVisible();
-  expect(screen.getByText(/Continue after a saved answer with a known outcome/)).toBeVisible();
+  expect(screen.queryByText(/Continue after a saved answer with a known outcome/)).not.toBeInTheDocument();
   expect(screen.queryByRole("checkbox")).toBeNull();
   expect(screen.queryByRole("button", { name: "Start selected review" })).toBeNull();
   await userEvent.click(screen.getByRole("button", { name: "Back to vocabulary" }));
@@ -59,7 +59,8 @@ it.each(["cumulative-review-1", "cumulative-review-2", "cumulative-review-3"] as
   expect(screen.queryByRole("button", { name: "Start selected review" })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Repeat this session" })).not.toBeInTheDocument();
   expect(screen.getByText(/keeps the cross-session exposure snapshot/)).toBeVisible();
-  expect(screen.getAllByText(/with possible prior exposure in the saved cross-session snapshot/)).not.toHaveLength(0);
+  await userEvent.click(screen.getAllByText("Answer details")[0]!);
+  expect(screen.getAllByText(/with possible prior exposure in the saved cross-session snapshot/)[0]).toBeVisible();
   await userEvent.click(screen.getByRole("button", { name: "Prepare another mixed review" }));
   expect(window.location.pathname).toBe("/");
   expect(window.location.hash).toBe("#review");

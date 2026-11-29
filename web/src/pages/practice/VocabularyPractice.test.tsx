@@ -262,7 +262,7 @@ it("renders P1 lexical and reading meaning summaries and opens next or repeat ch
 
   expect(await screen.findByRole("article", { name: "Works" })).toHaveTextContent("Meaning recognition");
   expect(screen.getByRole("article", { name: "Work meaning match" })).toHaveTextContent("Bilingual matching");
-  expect(screen.getByRole("article", { name: "Explicit object fact" })).toHaveTextContent("Explicit object fact");
+  expect(screen.getByRole("article", { name: "The thing named in the text" })).toHaveTextContent("Reading comprehension");
   expect(screen.getAllByText(/1 meaning met/)).toHaveLength(6);
   await user.click(screen.getByRole("button", { name: "Next: Reading and writing" }));
   expect(screen.getByRole("radio", { name: "Reading and writing" })).toBeChecked();

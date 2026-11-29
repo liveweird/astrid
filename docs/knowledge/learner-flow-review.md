@@ -86,4 +86,10 @@ At 390 × 844, the two full runs rendered 84 and 63 deduplicated teaching cards 
 
 ## Observed follow-up — 29 November 2026
 
-The interface refresh shows ready activities and eligible lessons separately in mixed review preparation. A **Go to activity** button appears with the first teaching card once the introduction is saved. It moves focus to the current activity heading and keeps the introduction available. Chromium and WebKit verified the jump in cumulative review and Places and journeys, at 320 CSS px with 200% text in both colour schemes. Required introduction recovery tests also verify that the activity stays hidden while the teaching result is uncertain. This completes BL-075. BL-074 still tracks clearer result headings and counts.
+The interface refresh shows ready activities and eligible lessons separately in mixed review preparation. A **Go to activity** button appears with the first teaching card once the introduction is saved. It moves focus to the current activity heading and keeps the introduction available. Chromium and WebKit verified the jump in cumulative review and Places and journeys, at 320 CSS px with 200% text in both colour schemes. Required introduction recovery tests also verify that the activity stays hidden while the teaching result is uncertain. This completes BL-075.
+
+### Practice results
+
+The results refresh gives scoped vocabulary and reading results learner-facing titles. It uses attempted items as the denominator for the latest result and places the first result beside it when a retry was recorded. Session totals show retries as part of saved answers. **Answer details** keeps the first and latest checks, support, and possible exposure available with an explanation that one answer can contribute to several counts. Target keys and the stored summary stay the same.
+
+Chromium and WebKit verified the station lesson’s accessible title, keyboard disclosure, and retry from *køre* to *kører*. Both themes also passed the expanded-summary accessibility and reflow checks at 320 CSS px and 200% text. This completes BL-074.

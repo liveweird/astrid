@@ -31,6 +31,7 @@
 5. Complete each run, inspect its summary, reload, then open Next or Repeat and cancel the chooser.
    - *Expected*: every item is attempted/completed, summary rows group repeated reading roles/order scopes while keeping each matching meaning separate, remain saved after refresh, and the
      suggested destination is checked without auto-starting it, and cancel returns to the preserved run.
+   - *Expected*: the Coffee and water summary gives choosing and writing the present verb form distinct titles and accessible names.
 
 ## Scenario: P1 latest unknown blocks continuation after an eligible typed answer and preserves both saved results
 
