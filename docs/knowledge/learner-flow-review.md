@@ -93,3 +93,16 @@ The interface refresh shows ready activities and eligible lessons separately in 
 The results refresh gives scoped vocabulary and reading results learner-facing titles. It uses attempted items as the denominator for the latest result and places the first result beside it when a retry was recorded. Session totals show retries as part of saved answers. **Answer details** keeps the first and latest checks, support, and possible exposure available with an explanation that one answer can contribute to several counts. Target keys and the stored summary stay the same.
 
 Chromium and WebKit verified the station lesson’s accessible title, keyboard disclosure, and retry from *køre* to *kører*. Both themes also passed the expanded-summary accessibility and reflow checks at 320 CSS px and 200% text. This completes BL-074.
+
+## First lesson from start to next lesson — 30 November 2026
+
+One fresh learner in Chromium at 390 × 844 used the published `a974ace` app image with a disposable database. The user requested this pass before expanding the course. The app container was redeployed with the existing PostgreSQL container online, and all five exact-source CI jobs passed before publication. [Astrid v0.26.1](https://github.com/liveweird/astrid/releases/tag/v0.26.1) · [CI](https://github.com/liveweird/astrid/actions/runs/46320180294)
+
+From **Learn Danish**, **Go to lesson 1** led to **Talking about one person**. Opening **Session introduction** revealed **Go to activity**, which focused the activity heading. Selecting `du` for Anna speaking as “I” produced a known mismatch and offered **Try again**. Refresh restored the feedback and retry. The on-screen **å** key worked while entering `måske` in the recall task, and that outside-scope response blocked continuation until corrected to `han`.
+
+The summary showed six completed activities, eight saved answers and two retries. Selection improved from 3 of 4 to 4 of 4, and recall from 1 of 2 to 2 of 2. **Answer details** opened with Enter. Cancelling the next-lesson chooser restored the completed summary and focused its heading. Reopening it and choosing **Start practice** launched **Talking to and about groups**. Refresh recovered the new run at part 1.
+
+- **Next lesson on a phone.** From the completed first lesson, **Next: Talking to and about groups** opened a 35-option chooser with the correct lesson preselected. Its focused radio was under the sticky header, and **Start practice** and **Cancel** were roughly 3,566 CSS px below the viewport top. Keep the preselected lesson and a clear confirmation visible together when following **Next**. The full chooser can still support deliberately choosing a different practice. Verify the visible focus and both actions at phone width before adding more entries.
+- **Feedback after a known wrong choice.** After `du`, the feedback showed `jeg` without a label above “The introduced word refers to a different stated role.” This leaves the referent of “the introduced word” ambiguous. **Continue** was more prominent than **Try again**. Label the submitted and expected words explicitly, and explain that the learner can retry or proceed once the answer has a known result.
+
+These observations belong to BL-035. The pass covers the first learner journey through the next lesson’s start. Learner trials and Danish teaching review remain open.
