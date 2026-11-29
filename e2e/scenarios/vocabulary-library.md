@@ -44,7 +44,7 @@
 
 ## Scenario: vocabulary details filters and empty state reflow at 200 percent text in ${theme}
 
-1. Use light and dark themes at 320px width with 200% text. Save bicycle and work-and-study teaching, and load the context to show the two practice actions. Search for the bicycle bundle and expand its example. Verify badges and practice controls remain readable without clipped labels.
+1. Use light and dark themes at 320px width with 200% text. Follow **Saved teaching and practice** and verify focus reaches those tools. Save bicycle and work-and-study teaching, and load the context to show the two practice actions. Search for the bicycle bundle and expand its example. Verify badges and practice controls remain readable without clipped labels.
 2. Select a situation that excludes the search result and verify the empty state.
 3. Open mobile navigation and verify Vocabulary is reachable. Scan all three states for accessibility and horizontal overflow.
 

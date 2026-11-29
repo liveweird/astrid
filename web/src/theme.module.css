@@ -3,16 +3,87 @@
   min-height: 100vh;
 }
 
+.contentFrame {
+  margin-inline: auto;
+  max-inline-size: 78rem;
+  min-inline-size: 0;
+  padding: clamp(0.25rem, 1.1vw, 1rem) clamp(0px, 2.8vw - 14px, 1.5rem) var(--mantine-spacing-xl);
+}
+
 .appHeader,
 .appNavbar {
   background: var(--astrid-surface);
   border-color: var(--astrid-border);
 }
 
+.headerBar {
+  block-size: 100%;
+  padding-inline: clamp(0.5rem, 2vw, 1.5rem);
+}
+
+.headerControl {
+  min-block-size: 44px;
+  min-inline-size: 44px;
+}
+
+.brandLink {
+  align-items: center;
+  border-radius: var(--mantine-radius-sm);
+  color: var(--mantine-color-text);
+  display: inline-flex;
+  min-block-size: 44px;
+  padding-inline: 4px;
+  text-decoration: none;
+}
+
+.brandLink:focus-visible {
+  outline: 2px solid var(--astrid-nav-border);
+  outline-offset: 2px;
+}
+
+.appNavbar,
+.drawerHeader {
+  padding-block-start: var(--mantine-spacing-md);
+}
+
+.drawerTitle {
+  font-size: var(--mantine-font-size-lg);
+  font-weight: 650;
+}
+
+.navScroll {
+  min-block-size: 0;
+}
+
+.navGroup + .navGroup {
+  margin-block-start: var(--mantine-spacing-lg);
+}
+
+.navCaption {
+  margin-block-end: 4px;
+  padding-inline: var(--mantine-spacing-sm);
+}
+
+.navLink {
+  border-radius: var(--mantine-radius-sm);
+  font-weight: 550;
+  min-block-size: 44px;
+  overflow-wrap: anywhere;
+  padding-inline: var(--mantine-spacing-sm);
+}
+
 .navLink[data-active] {
   color: var(--astrid-nav-ink);
-  border-left: 3px solid var(--astrid-nav-border);
-  background: var(--astrid-nav-fill);
+  background-color: var(--astrid-nav-fill);
+  box-shadow: inset 2px 0 var(--astrid-nav-border);
+  font-weight: 650;
+}
+
+@media (forced-colors: active) {
+  .navLink[data-active] {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
 }
 
 .railLink :global(.mantine-NavLink-section) {
@@ -21,6 +92,16 @@
 
 .brandText {
   letter-spacing: -0.02em;
+}
+
+.navFooter {
+  border-block-start: 1px solid var(--astrid-border);
+  margin-block-start: var(--mantine-spacing-sm);
+  padding-block-start: var(--mantine-spacing-xs);
+}
+
+.navVersion {
+  padding: 4px 6px;
 }
 
 .markdown {
@@ -34,83 +115,10 @@
   overflow-wrap: anywhere;
 }
 
-.lessonsIntro {
-  border-inline-start: 4px solid var(--astrid-nav-border);
-  padding-inline-start: var(--mantine-spacing-lg);
-}
-
-.resumePanel {
-  background: var(--astrid-nav-fill);
-  border-color: var(--astrid-nav-border);
-}
-
-.lessonList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.lessonRow {
-  scroll-margin-block-start: calc(var(--app-shell-header-height, 3rem) + var(--mantine-spacing-md));
-  align-items: center;
-  display: grid;
-  gap: var(--mantine-spacing-md);
-  grid-template-columns: 2rem minmax(0, 1fr) auto;
-}
-
-.lessonRow:not(:has(.lessonNumber)) {
-  grid-template-columns: minmax(0, 1fr) auto;
-}
-
-.lessonNumber {
-  align-items: center;
-  align-self: stretch;
-  border-inline-end: 2px solid var(--astrid-border);
-  color: var(--astrid-nav-ink);
-  display: flex;
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-}
-
-.lessonBody {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.lessonBody :global(.mantine-Group-root),
-.lessonRow > :global(.mantine-Button-root) {
-  min-width: 0;
-  max-width: 100%;
-}
-
-.lessonBody :global(.mantine-Title-root) {
-  min-width: 0;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-
-.lessonRow > :global(.mantine-Button-root) :global(.mantine-Button-label) {
-  overflow-wrap: anywhere;
-  white-space: normal;
-}
-
-.reviewSection {
-  border-block-start: 1px solid var(--astrid-border);
-  padding-block-start: var(--mantine-spacing-xl);
-}
-
-.reviewHeading {
-  scroll-margin-block-start: calc(var(--app-shell-header-height, 3rem) + var(--mantine-spacing-md));
-}
-
 .vocabularyLibrary {
   overflow-wrap: anywhere;
   container-name: vocabulary;
   container-type: inline-size;
-}
-
-.vocabularyToolbar > * {
-  min-width: min(15rem, 100%);
 }
 
 .vocabularyPracticeNotice {
@@ -149,15 +157,6 @@
 }
 
 @container vocabulary (max-width: 30rem) {
-  .vocabularyLibrary .lessonsIntro {
-    padding-inline-start: 12px;
-  }
-
-  .vocabularyLibrary h1 {
-    font-size: 1.4rem;
-  }
-
-  .vocabularyToolbar,
   .vocabularyCardHeading {
     align-items: stretch;
     flex-direction: column;
@@ -192,32 +191,6 @@
   }
 }
 
-@container lessons (max-width: 36rem) {
-  .lessonRow,
-  .lessonRow:not(:has(.lessonNumber)) {
-    align-items: start;
-    grid-template-columns: 2rem minmax(0, 1fr);
-  }
-
-  .lessonRow:not(:has(.lessonNumber)) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .lessonRow > :global(.mantine-Button-root) {
-    grid-column: 2;
-    justify-self: start;
-  }
-
-  .lessonRow:not(:has(.lessonNumber)) > :global(.mantine-Button-root) {
-    grid-column: 1;
-  }
-
-  .resumePanel :global(.mantine-Group-root) {
-    align-items: stretch;
-    flex-direction: column;
-  }
-}
-
 .playground {
   container-name: playground;
   container-type: inline-size;
@@ -225,11 +198,21 @@
 }
 
 .playground.lessons {
-  container-name: playground lessons;
+  container-name: playground lessons-page;
 }
 
 .exerciseCard {
   padding: min(1rem, 16px);
+}
+
+.practiceTitle {
+  font-size: clamp(1.5rem, 1.1rem + 1vw, 2rem);
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.exerciseTarget {
+  max-inline-size: 100%;
 }
 
 .summaryCard,
@@ -326,20 +309,11 @@
   }
 }
 
-@media (max-width: 47.99em) {
-  .appNavbar:not([data-mobile-opened]) {
-    visibility: hidden;
-  }
-}
-
 @media (max-width: 30em) {
   .appMain {
     --app-shell-padding: min(1rem, 16px);
   }
 
-  .narrowBrandLabel {
-    display: none;
-  }
 }
 
 @container playground (max-width: 30rem) {

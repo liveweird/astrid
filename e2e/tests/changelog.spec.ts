@@ -95,9 +95,10 @@ for (const theme of ["light", "dark"] as const) {
     await scan(page);
     const toggle = page.getByRole("button", { name: "Toggle navigation", exact: true });
     await toggle.click();
-    await expect(page.getByTitle("Build version", { exact: true })).toBeVisible();
+    const navigation = page.getByRole("dialog", { name: "Navigation" });
+    await expect(navigation.getByTitle("Build version", { exact: true })).toBeVisible();
     await scan(page);
-    await toggle.click();
+    await navigation.getByRole("button", { name: "Close navigation", exact: true }).click();
     await page.setViewportSize({ width: 1200, height: 500 });
     await page.getByRole("button", { name: "Collapse navigation", exact: true }).click();
     const compact = page.getByRole("link", { name: VERSION });

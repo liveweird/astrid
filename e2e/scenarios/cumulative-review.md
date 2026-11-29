@@ -21,12 +21,14 @@
    They prepare again.
    - *Expected*: the card honestly reports a non-zero run shorter than eight.
 2. Three more distinct lessons record their introductions and the learner refreshes preparation.
-   - *Expected*: the server advertises current `cumulative-review-3` with eight items from multiple source lessons and the visible
-     prepared summary receives focus.
+   - *Expected*: the server advertises current `cumulative-review-3` with eight activities ready. The summary
+     separately reports the eligible lesson pool and receives focus.
 3. They start the review, wait for the visible **Session introduction** confirming creation,
    and inspect its persisted server plan.
    - *Expected*: the URL binds the cumulative run, which has eight items and more than one target;
      navigation alone does not imply that the server has committed the run yet.
+4. They open the introduction and choose **Go to activity**.
+   - *Expected*: focus moves to the activity heading after teaching is saved.
 
 ## Scenario: cumulative review replays an exact saved creation and resumes the URL-bound run
 
@@ -44,8 +46,8 @@ Runs in light and dark at 320px with 200% text.
 
 1. After four real lesson introductions, the learner prepares a cumulative review.
    - *Expected*: the prepared card has no WCAG A/AA violations or horizontal overflow.
-2. The learner opens and saves **Session introduction**; the run is then answered and advanced
-   through its real API, then reloaded.
+2. The learner opens and saves **Session introduction** and uses **Go to activity** to focus
+   the activity heading. The run is then answered and advanced through its real API and reloaded.
    - *Expected*: the accessible completion summary offers **Prepare another mixed review**, does
      not offer a source-linked selected review, and reflows without horizontal overflow.
 3. They press **Prepare another mixed review**.

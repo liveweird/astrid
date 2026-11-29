@@ -45,6 +45,12 @@ The user approved Astrid's new profile portrait with a Danish flag on her cheek.
 Still open under BL-021: a monochrome version, an app-icon (maskable/PNG) treatment if a mobile or installable shell
 needs one, and the final palette and feedback semantics (Q18).
 
+## Learner interface refresh — 29 November 2026
+
+The user requested a cleaner interface, better use of the screen and clearer ways to find learning activities. The implementation keeps the approved portrait, Astrid red palette and Inter from the family shell. On wide screens, the course outline and vocabulary study tools use the space beside the main content. Narrow screens keep the order of the page practical for touch and keyboard, with labelled shortcuts to secondary content. The sidebar becomes a compact rail on tablets until the learner chooses a preference and a keyboard-accessible drawer on phones.
+
+Lessons distinguishes a suggested first lesson from saved practice. Review states distinguish the number of ready activities from the pool of eligible lessons. During a saved lesson introduction, the learner can jump to the current activity while keeping the teaching available.
+
 ## Proposed asset and validation criteria
 
 Use an original, simple mark compatible with the sibling logos' visual weight and placement. Plan a scalable vector master, favicon/app-icon treatment, light/dark versions where required, and a monochrome version. The mark should remain recognizable in the compact navigation rail and at small icon sizes.

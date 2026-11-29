@@ -66,6 +66,8 @@ async function finish(page: Page, state: PracticeState) {
   if (!(state as PracticeState & { introductionOpened?: boolean }).introductionOpened) {
     await page.getByRole("button", { name: "Session introduction", exact: true }).click();
     await expect(page.getByRole("button", { name: "Check answer", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Go to activity", exact: true }).click();
+    await expect(page.locator("h2[tabindex='-1']")).toBeFocused();
     state = await readPractice(page.request, state.id);
   }
   while (state.state !== "completed") {
@@ -132,7 +134,8 @@ test("cumulative review reports short and full eligible pools and mixes introduc
   const full = await reviewContext(page);
   expect(full).toMatchObject({ focusId: "cumulative-review", planRevision: "cumulative-review-3", itemCount: 8 });
   expect(full.sourceLessonCount).toBeGreaterThanOrEqual(2);
-  await expect(page.getByText(`8 parts from ${full.sourceLessonCount} lessons`, { exact: true })).toBeVisible();
+  await expect(page.getByText("8 activities ready", { exact: true })).toBeVisible();
+  await expect(page.getByText(`${full.sourceLessonCount} eligible lessons contributed to the available pool.`, { exact: true })).toBeVisible();
   await expect(page.getByRole("status")).toBeFocused();
 
   await page.getByRole("button", { name: "Start mixed review", exact: true }).click();
@@ -144,6 +147,9 @@ test("cumulative review reports short and full eligible pools and mixes introduc
     String(item.targetScopeId ?? (item.lexicalTarget as { entryId?: string } | undefined)?.entryId ?? item.formatId)));
   expect(targets.size).toBeGreaterThan(1);
   expect(state.itemCount).toBe(8);
+  await page.getByRole("button", { name: "Session introduction", exact: true }).click();
+  await page.getByRole("button", { name: "Go to activity", exact: true }).click();
+  await expect(page.locator("h2[tabindex='-1']")).toBeFocused();
 });
 
 test("cumulative review replays an exact saved creation and resumes the URL-bound run", async ({ page }) => {

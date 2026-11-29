@@ -62,7 +62,7 @@ function practiceReturnPath(session: PracticeSession) {
 function PracticeProgress({ session }: { session: PracticeSession }) {
   const progress = session.itemCount > 0 ? (session.cursor / session.itemCount) * 100 : 0;
   return <Box>
-    <Group justify="space-between" mb={6}><Text size="sm" fw={650}>{session.state === "completed" ? "Complete" : `Part ${session.cursor + 1} of ${session.itemCount}`}</Text><Text size="sm" c="dimmed">{session.cursor}/{session.itemCount} continued</Text></Group>
+    <Text mb={6} size="sm" fw={650}>{session.state === "completed" ? "Complete" : `Part ${session.cursor + 1} of ${session.itemCount}`}</Text>
     <Progress value={progress} aria-label={`${session.cursor} of ${session.itemCount} practice items continued`} />
   </Box>;
 }
@@ -288,7 +288,7 @@ export default function Practice() {
   const nextProfileKey = nextProfile ? profileKey(nextProfile) : null;
 
   return (
-    <Stack gap="lg" maw={920} className={`${classes.playground} ${classes.practice}`}>
+    <Stack gap="lg" maw={920} mx="auto" className={`${classes.playground} ${classes.practice}`}>
       <PracticeHeading session={session} busy={busy} onStartNew={() => openPracticeChooser()} />
       <PracticeProgress session={session} />
       <PracticeError
@@ -326,7 +326,7 @@ export default function Practice() {
         matchingInteractionId={pendingEntry?.kind === "attempt" ? "pending" : attempt?.attemptId}
         hintRef={hintRef} introductionRef={introductionContentRef} introductionControlRef={introductionControlRef} itemRef={itemHeadingRef} lessonRef={lessonContentRef}
         onText={setText} onOrder={setOrder} onGapSelections={setGapSelections} onMatchingPairs={setMatchingPairs} onSupport={support}
-        onSubmit={submit} onAdvance={advance}
+        onGoToActivity={() => requestFocus("item")} onSubmit={submit} onAdvance={advance}
         onRetry={() => {
           setAttempt(null);
           const kind = exercise ? practiceAnswerKind(exercise) : "text";

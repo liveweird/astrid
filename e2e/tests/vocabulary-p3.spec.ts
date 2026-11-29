@@ -513,6 +513,8 @@ for (const theme of ["light", "dark"] as const) {
     await openProfile(page, PROFILES[2]!);
     await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
     let state = await begin(page);
+    await page.getByRole("button", { name: "Go to activity", exact: true }).click();
+    await expect(page.locator("h2[tabindex='-1']")).toBeFocused();
     await scan(page);
     while (state.state !== "completed") {
       if (state.currentExercise!.prompt.choiceMappings?.length) {

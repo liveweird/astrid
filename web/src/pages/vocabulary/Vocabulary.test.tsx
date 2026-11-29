@@ -85,6 +85,10 @@ it("browses finite grouped references without loading or creating personal teach
   expect(screen.getByText("en cykel")).toHaveAttribute("lang", "da");
   expect(screen.getByText((_text, element) => element?.tagName === "P" && element.textContent === "Headword: cykel")).toBeVisible();
   expect(screen.getByText("I", { selector: "span" })).toHaveAttribute("lang", "da");
+  expect(screen.getByRole("link", { name: "Saved teaching and practice" }))
+    .toHaveAttribute("href", "#vocabulary-learning-tools");
+  expect(screen.getByRole("region", { name: "Saved lesson teaching" }))
+    .toHaveAttribute("tabindex", "-1");
   expect(fetchMock).toHaveBeenCalledTimes(1);
   expect(fetchMock).toHaveBeenCalledWith("/api/v1/vocabulary-entries", expect.objectContaining({ credentials: "same-origin" }));
 });

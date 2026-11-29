@@ -30,6 +30,12 @@ it("renders all lesson and bounded review choices without network or storage mut
   renderWithProviders(<Lessons />);
 
   expect(screen.getByRole("heading", { level: 1, name: "Learn Danish" })).toBeVisible();
+  expect(screen.getByRole("navigation", { name: "Course outline" })).toBeVisible();
+  expect(screen.getByRole("link", { name: "First steps 15" })).toHaveAttribute("href", "/#course-first-steps");
+  expect(screen.getByRole("link", { name: "Review 3" })).toHaveAttribute("href", "/#review");
+  expect(screen.getByRole("link", { name: "Go to lesson 1" })).toHaveAttribute(
+    "href", "/#lesson-module-one-singular",
+  );
   expect(screen.getByRole("heading", { level: 2, name: "A day of work and study" })).toBeVisible();
   expect(screen.getByRole("heading", { level: 2, name: "Food, cafés and shopping" })).toBeVisible();
   expect(screen.getByRole("heading", { level: 2, name: "Places and journeys" })).toBeVisible();
@@ -80,11 +86,13 @@ it("refreshes empty and prepared review counts without creating a run", async ()
   await userEvent.click(screen.getByRole("button", { name: "Prepare mixed review" }));
   await screen.findByText("No introduced material yet");
   await userEvent.click(screen.getByRole("button", { name: "Refresh preparation" }));
-  expect(await screen.findByText("1 part from 1 lesson")).toBeVisible();
+  expect(await screen.findByText("1 activity ready")).toBeVisible();
+  expect(screen.getByText("1 eligible lesson contributed to the available pool.")).toBeVisible();
   expect(screen.getByRole("status")).toHaveFocus();
   expect(screen.getByText(/only 1 eligible item is available/)).toBeVisible();
   await userEvent.click(screen.getByRole("button", { name: "Refresh preparation" }));
-  expect(await screen.findByText("8 parts from 4 lessons")).toBeVisible();
+  expect(await screen.findByText("8 activities ready")).toBeVisible();
+  expect(screen.getByText("4 eligible lessons contributed to the available pool.")).toBeVisible();
 
   expect(contexts).toHaveLength(0);
   expect(localStorage.length).toBe(0);
@@ -142,10 +150,11 @@ it("shows an honest short preparation and saves its exact cumulative creation be
   renderWithProviders(<Lessons />);
 
   await userEvent.click(screen.getByRole("button", { name: "Prepare mixed review" }));
-  expect(await screen.findByText("3 parts from 2 lessons")).toBeVisible();
+  expect(await screen.findByText("3 activities ready")).toBeVisible();
+  expect(screen.getByText("2 eligible lessons contributed to the available pool.")).toBeVisible();
   expect(screen.getByRole("status")).toHaveFocus();
   expect(screen.getByText(/shorter because only 3 eligible items are available/)).toBeVisible();
-  expect(screen.getByText(/not a mastery score or cross-device progress/)).toBeVisible();
+  expect(screen.getByText(/Prepared for this browser session until/)).toBeVisible();
   await userEvent.click(screen.getByRole("button", { name: "Start mixed review" }));
 
   await waitFor(() => expect(window.location.search).toBe(`?session=${createdId}`));
@@ -172,7 +181,7 @@ it("returns to an empty preparation when eligibility disappears before creation"
   renderWithProviders(<Lessons />);
 
   await userEvent.click(screen.getByRole("button", { name: "Prepare mixed review" }));
-  await screen.findByText("3 parts from 2 lessons");
+  await screen.findByText("3 activities ready");
   await userEvent.click(screen.getByRole("button", { name: "Start mixed review" }));
 
   const unavailable = await screen.findByText("There is no introduced material to review yet. Start a lesson first.");
@@ -199,7 +208,7 @@ it("refuses a stale prepared owner without creating or replacing saved recovery"
   renderWithProviders(<Lessons />);
 
   await userEvent.click(screen.getByRole("button", { name: "Prepare mixed review" }));
-  expect(await screen.findByText("8 parts from 4 lessons")).toBeVisible();
+  expect(await screen.findByText("8 activities ready")).toBeVisible();
   await userEvent.click(screen.getByRole("button", { name: "Start mixed review" }));
   await userEvent.click(screen.getByRole("button", { name: "Start new mixed review" }));
 
@@ -220,13 +229,13 @@ it("cancels the cumulative saved-run choice without changing its prepared contex
   renderWithProviders(<Lessons />);
 
   await userEvent.click(screen.getByRole("button", { name: "Prepare mixed review" }));
-  await screen.findByText("8 parts from 4 lessons");
+  await screen.findByText("8 activities ready");
   await userEvent.click(screen.getByRole("button", { name: "Start mixed review" }));
   expect(screen.getByText("Choose what to do with saved practice")).toBeVisible();
   await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
 
   expect(screen.queryByText("Choose what to do with saved practice")).not.toBeInTheDocument();
-  expect(screen.getByText("8 parts from 4 lessons")).toBeVisible();
+  expect(screen.getByText("8 activities ready")).toBeVisible();
   expect(localStorage.getItem("astrid.practice.v1.latest")).toBe(practiceId);
   expect(listOutbox(practiceId)).toEqual([]);
 });
@@ -252,7 +261,7 @@ it("does not save a ghost cumulative run when delayed revalidation finishes afte
   }));
   const view = renderWithProviders(<Lessons />);
   await userEvent.click(screen.getByRole("button", { name: "Prepare mixed review" }));
-  await screen.findByText("8 parts from 4 lessons");
+  await screen.findByText("8 activities ready");
   await userEvent.click(screen.getByRole("button", { name: "Start mixed review" }));
   await userEvent.click(screen.getByRole("button", { name: "Start new mixed review" }));
   await waitFor(() => expect(reviewReads).toBe(2));
@@ -277,7 +286,7 @@ it("keeps the prepared review unsent when creation recovery cannot be saved", as
   }));
   renderWithProviders(<Lessons />);
   await userEvent.click(screen.getByRole("button", { name: "Prepare mixed review" }));
-  await screen.findByText("8 parts from 4 lessons");
+  await screen.findByText("8 activities ready");
   const originalSetItem = localStorage.setItem.bind(localStorage);
   const storage = vi.spyOn(localStorage, "setItem").mockImplementation((key, value) => {
     if (key.includes(".outbox.") && key.includes(".creation.")) throw new DOMException("Full", "QuotaExceededError");
@@ -371,12 +380,18 @@ it("offers an explicit resume or new-run choice and keeps the saved run on cance
   expect(screen.getByRole("link", { name: "Resume saved practice" })).toHaveAttribute(
     "href", `/practice?session=${practiceId}`,
   );
-  await userEvent.click(screen.getByRole("button", { name: "Start Present verb forms" }));
-  expect(screen.getByText("Choose what to do with saved practice")).toBeVisible();
+  const start = screen.getByRole("button", { name: "Start Present verb forms" });
+  const row = start.closest("li");
+  await userEvent.click(start);
+  const choice = screen.getByText("Choose what to do with saved practice").closest<HTMLElement>('[role="alert"]');
+  expect(choice).toBeVisible();
+  expect(choice).toHaveFocus();
+  expect(row).toContainElement(choice);
   expect(screen.getByRole("button", { name: "Start new practice" })).toBeVisible();
   await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
 
   expect(screen.queryByText("Choose what to do with saved practice")).not.toBeInTheDocument();
+  expect(start).toHaveFocus();
   expect(localStorage.getItem("astrid.practice.v1.latest")).toBe(practiceId);
   expect(fetch).not.toHaveBeenCalled();
 });

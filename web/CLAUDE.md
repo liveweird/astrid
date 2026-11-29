@@ -92,6 +92,9 @@ bundled Inter (`@fontsource-variable/inter`, same-origin for the CSP), a reduced
 - Keyboard rules: `docs/knowledge/keyboard-navigation.md` (ordering is operable by keyboard; Mantine `Select` Enter behaviour; WebKit Option-Tab). Axe (WCAG 2 A/AA) runs in e2e (`accessibility`, `practice`, `practice-follow-up`, `topic-practice`, `writing-reading`, `changelog` specs) — a new
   state needs a scan in one of them.
 
+- The compact tablet rail is the default until the learner saves a preference. On phones a Mantine Drawer gives navigation a label, Escape dismissal and focus return. Following a destination gives focus to the page or its target section.
+  The Lessons outline links to mounted `#course-*` headings. Lesson and Review links retain their existing fragments. Lessons and Vocabulary choose their columns using the available content width.
+
 ## Changelog, version stamp, build identity
 
 - `changelog/version.ts` holds `APP_VERSION` (tiny module so the shell can show it without loading entries); `changelog/entries.ts` holds the newest-first English entries rendered by the lazy page through

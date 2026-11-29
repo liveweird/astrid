@@ -49,7 +49,7 @@ Runs once in light and once in dark (emulated colour scheme).
 1. At 320×720 with text enlarged to 200%, the learner opens the changelog.
    - *Expected*: zero axe violations and no horizontal overflow.
 2. They open the navigation drawer with **Toggle navigation**.
-   - *Expected*: the "Build version" stamp is visible; scan clean. They close the drawer.
+   - *Expected*: the "Build version" stamp is visible; scan clean. They select **Close navigation**.
 3. They widen the window to 1200×500 and press **Collapse navigation**.
    - *Expected*: the compact stamp link shows only `vX.Y.Z` and carries the full build text in its
      `title`; once the "Expand navigation" tooltip is fully opaque the page scans clean.

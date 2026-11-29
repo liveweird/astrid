@@ -84,7 +84,12 @@ test("home and review navigation stay passive and expose the bounded learning ca
   await expect(review.getByRole("button", { name: /^Start / })).toHaveCount(3);
   await expect(review).toContainText("familiar words, sentence order, verb forms and articles");
 
-  const navigation = page.getByRole("navigation");
+  const outline = page.getByRole("navigation", { name: "Course outline" });
+  await outline.getByRole("link", { name: /^Places and journeys/ }).click();
+  await expect(page).toHaveURL(/\/#course-places-and-journeys$/);
+  await expect(page.getByRole("heading", { name: "Places and journeys", exact: true })).toBeFocused();
+
+  const navigation = page.getByRole("navigation", { name: "Primary navigation" });
   await expect(navigation.getByRole("link", { name: "Lessons", exact: true })).toHaveAttribute("data-active", "true");
   await expect(navigation.getByText("Developer tools", { exact: true })).toBeVisible();
   await expect(navigation.getByRole("link", { name: "Engine playground", exact: true })).toHaveAttribute("href", "/playground");
@@ -167,9 +172,9 @@ test("home resume preserves an outstanding attempt identity and replays its exac
   await chooseWrong(page, initial.currentExercise!);
   await page.getByRole("button", { name: "Check answer", exact: true }).click();
   await expect(page.getByRole("alert")).toBeVisible();
-  await page.getByRole("navigation").getByRole("link", { name: "Lessons", exact: true }).click();
+  await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Lessons", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Module 1: First steps", exact: true })).toBeVisible();
-  await expect(page.getByText("A practice run is saved", { exact: true })).toBeVisible();
+  await expect(page.getByText("Continue where you left off", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Resume saved practice", exact: true }).click();
 
   await expect(page).toHaveURL(`/practice?session=${practiceSessionId}`);
@@ -218,20 +223,27 @@ for (const theme of ["light", "dark"] as const) {
     await expect(burger).toHaveAttribute("aria-expanded", "false");
     await burger.click();
     await expect(burger).toHaveAttribute("aria-expanded", "true");
-    const navigation = page.getByRole("navigation");
+    const drawer = page.getByRole("dialog", { name: "Navigation" });
+    const navigation = drawer.getByRole("navigation");
     for (const name of ["Lessons", "Review", "Engine playground", "Changelog"]) {
       await expect(navigation.getByRole("link", { name, exact: true })).toBeVisible();
     }
     await expect(navigation.getByText("Developer tools", { exact: true })).toBeVisible();
-    await expect(page.getByTitle("What's new", { exact: true })).toBeVisible();
+    await expect(navigation.getByTitle("What's new", { exact: true })).toBeVisible();
     await scan(page);
 
+    await page.keyboard.press("Escape");
+    await expect(drawer).toBeHidden();
+    await expect(burger).toBeFocused();
+    await burger.press("Enter");
+
     await navigation.getByRole("link", { name: "Review", exact: true }).click();
+    await expect(drawer).toBeHidden();
     await expect(page).toHaveURL(/\/#review$/);
     const review = page.getByRole("heading", { name: "Review", exact: true });
     await expect(review).toBeFocused();
     await expect(review).toBeVisible();
-    const headerBox = await page.locator("header").boundingBox();
+    const headerBox = await page.getByRole("banner").boundingBox();
     const reviewBox = await review.boundingBox();
     expect(headerBox, "The fixed header must have a rendered box").not.toBeNull();
     expect(reviewBox, "The focused Review heading must have a rendered box").not.toBeNull();
@@ -248,5 +260,11 @@ for (const theme of ["light", "dark"] as const) {
       scrollWidth: titleBox.clientWidth,
     });
     await scan(page);
+
+    await burger.click();
+    await navigation.getByRole("link", { name: "Vocabulary", exact: true }).focus();
+    await page.setViewportSize({ width: 1200, height: 720 });
+    await expect(drawer).toBeHidden();
+    await expect(page.getByRole("button", { name: "Collapse navigation", exact: true })).toBeFocused();
   });
 }

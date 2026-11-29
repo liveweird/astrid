@@ -55,7 +55,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 360 }
         }
         const target = page.locator(`[data-practice-focus="${kind}"]`);
         await expect(target).toBeFocused();
-        const header = await page.locator("header").boundingBox();
+        const header = await page.getByRole("banner").boundingBox();
         const targetBox = await target.boundingBox();
         expect(targetBox!.y).toBeGreaterThanOrEqual(header!.height);
         expect(targetBox!.y).toBeLessThan(viewport.height);

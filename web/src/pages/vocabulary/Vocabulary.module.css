@@ -1,0 +1,121 @@
+.library {
+  width: 100%;
+}
+
+.pageHeader {
+  padding-block: var(--mantine-spacing-xs);
+}
+
+.pageHeader h1 {
+  font-size: clamp(1.75rem, 4cqi, 2.75rem);
+  letter-spacing: -0.035em;
+}
+
+.lookup {
+  background: var(--astrid-surface);
+  border-color: var(--astrid-border);
+}
+
+.lookupControls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.contentLayout {
+  align-items: start;
+  display: grid;
+  gap: var(--mantine-spacing-xl);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.results,
+.learningTools,
+.entryHeading,
+.meaning {
+  min-width: 0;
+}
+
+.learningTools {
+  position: static;
+}
+
+.toolsShortcut {
+  display: inline-block;
+}
+
+.toolsTarget {
+  scroll-margin-block-start: calc(var(--app-shell-header-height, 3rem) + var(--mantine-spacing-md));
+}
+
+.toolCard,
+.entry {
+  background: var(--astrid-surface);
+  border: 1px solid var(--astrid-border);
+}
+
+.entry {
+  border-radius: var(--mantine-radius-sm);
+  box-shadow: none;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.entry:hover,
+.entry:focus-within {
+  border-color: var(--astrid-nav-border);
+}
+
+.entry :global(.mantine-Accordion-control) {
+  min-height: 4.5rem;
+}
+
+.entry :global(.mantine-Accordion-control:hover) {
+  background: var(--astrid-nav-fill);
+}
+
+.danishWord {
+  letter-spacing: -0.02em;
+}
+
+.meaning {
+  margin-block-start: 0.15rem;
+}
+
+.sense + .sense {
+  border-block-start: 1px solid var(--astrid-border);
+  padding-block-start: var(--mantine-spacing-lg);
+}
+
+.form {
+  background: var(--astrid-canvas);
+  border: 0;
+}
+
+@container vocabulary (min-width: 68rem) {
+  .contentLayout {
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, 20rem);
+  }
+
+  .learningTools {
+    position: sticky;
+    top: calc(var(--app-shell-header-height, 3rem) + var(--mantine-spacing-md));
+  }
+
+}
+
+@media (max-width: 36em) {
+  .entry :global(.mantine-Accordion-control) {
+    padding: var(--mantine-spacing-sm);
+  }
+}
+
+@container vocabulary (min-width: 38rem) {
+  .lookupControls {
+    grid-template-columns: minmax(0, 2fr) minmax(10rem, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entry {
+    transition: none;
+  }
+}

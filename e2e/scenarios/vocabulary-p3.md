@@ -59,7 +59,8 @@
 
 1. In light and dark themes, open the home-contrast session at 320px and enlarge text to 200%.
    - *Expected*: Teaching, matching, readings, bilingual mapping buttons, feedback and summary have no horizontal overflow or WCAG A/AA violations.
-2. Complete the session entirely by keyboard-aware controls.
+2. Open the introduction and choose **Go to activity**, then complete the session.
+   - *Expected*: The jump focuses the current activity heading.
    - *Expected*: Focus follows feedback and completion while the final summary remains accessible at enlarged text.
 
 ## Not covered here (and why)

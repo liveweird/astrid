@@ -1,7 +1,7 @@
 import {
-  Accordion, Alert, Anchor, Badge, Box, Button, Checkbox, Group, List, Paper, Select, Stack, Text, TextInput, Title,
+  Accordion, Alert, Anchor, Badge, Box, Button, Checkbox, Group, List, Paper, Select, Stack, Text, TextInput, ThemeIcon, Title,
 } from "@mantine/core";
-import { IconAlertCircle, IconBook2, IconSearch } from "@tabler/icons-react";
+import { IconAlertCircle, IconBook2, IconBookmark, IconSearch } from "@tabler/icons-react";
 import { useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import type { VocabularyEntry, VocabularySense, VocabularyTeachingClaim } from "../../api/models";
@@ -11,6 +11,7 @@ import { filterVocabulary, hasRecordedTeaching, SITUATIONS, type SituationId } f
 import { useVocabularyContext } from "./useVocabularyContext";
 import { useVocabularyEntries } from "./useVocabularyEntries";
 import VocabularyPractice from "./VocabularyPractice";
+import pageClasses from "./Vocabulary.module.css";
 
 function claimFor(sense: VocabularySense, entry: VocabularyEntry, claims: VocabularyTeachingClaim[]) {
   return claims.find((claim) => claim.entryId === entry.entryId && claim.senseId === sense.senseId);
@@ -28,16 +29,16 @@ function SenseDetails({ entry, sense, claims }: {
 }) {
   const claim = claimFor(sense, entry, claims);
   return (
-    <Stack component="section" aria-label={sense.meaning} gap="sm" className={classes.vocabularySense}>
+    <Stack component="section" aria-label={sense.meaning} gap="md" className={`${classes.vocabularySense} ${pageClasses.sense}`}>
       <Group gap="xs" align="center">
         <Text lang="en" fw={650}>{sense.meaning}</Text>
         {claim?.meaningRecorded && <Badge color="gray" variant="light">Meaning in saved lesson teaching</Badge>}
       </Group>
       <Box>
         <Text size="xs" fw={650} c="dimmed">Active forms and bundles</Text>
-        <Group gap="xs" mt={4} align="stretch">
+        <Group gap="xs" mt={6} align="stretch">
           {sense.activeForms.map((form) => (
-            <Paper key={form.formId} withBorder px="sm" py={6} className={classes.vocabularyForm}>
+            <Paper key={form.formId} px="sm" py={6} className={`${classes.vocabularyForm} ${pageClasses.form}`}>
               <Text lang="da" fw={650}>{form.text}</Text>
               <Text size="xs" c="dimmed">{form.label.replaceAll("-", " ")}</Text>
               {claim?.formIds.includes(form.formId) && (
@@ -93,17 +94,17 @@ function EntryCard({ entry, claims }: { entry: VocabularyEntry; claims: Vocabula
   const recorded = hasRecordedTeaching(entry, claims);
   const focalText = entry.senses[0]?.activeForms[0]?.text ?? entry.headword;
   return (
-    <Paper component="li" withBorder className={classes.vocabularyCard}>
+    <Paper component="li" className={`${classes.vocabularyCard} ${pageClasses.entry}`}>
       <Accordion variant="unstyled" transitionDuration={0}>
         <Accordion.Item value={entry.entryId}>
           <Accordion.Control>
-            <Group justify="space-between" align="start" wrap="nowrap" className={classes.vocabularyCardHeading}>
-              <Box>
-                <Title component="span" order={3} size="h3" lang="da">{focalText}</Title>
+            <Group justify="space-between" align="center" wrap="nowrap" className={classes.vocabularyCardHeading}>
+              <Box className={pageClasses.entryHeading}>
+                <Title component="span" order={3} size="h3" lang="da" className={pageClasses.danishWord}>{focalText}</Title>
                 {focalText !== entry.headword && (
                   <Text size="xs" c="dimmed">Headword: <span lang="da">{entry.headword}</span></Text>
                 )}
-                <Text lang="en" size="sm" c="dimmed">{entry.senses.map((sense) => sense.meaning).join("; ")}</Text>
+                <Text lang="en" size="sm" c="dimmed" className={pageClasses.meaning}>{entry.senses.map((sense) => sense.meaning).join("; ")}</Text>
               </Box>
               {recorded && <Badge color="gray" variant="light">In saved lesson teaching</Badge>}
             </Group>
@@ -135,62 +136,94 @@ export default function Vocabulary() {
   })).filter((group) => group.entries.length > 0);
 
   return (
-    <Stack gap="xl" maw={960} className={classes.vocabularyLibrary}>
-      <Box className={classes.lessonsIntro}>
+    <Stack gap="lg" maw={1280} mx="auto" className={`${classes.vocabularyLibrary} ${pageClasses.library}`}>
+      <Box className={pageClasses.pageHeader}>
         <Title order={1}>Vocabulary</Title>
-        <Text c="dimmed" mt="xs" maw={720}>
-          Explore Danish words and phrases by situation, with forms, meanings and examples. Browsing does not save lesson teaching or change mixed review.
+        <Text c="dimmed" mt={6} maw={700}>
+          Find a Danish word or phrase, then open it for forms, meanings, examples and related lessons.
         </Text>
       </Box>
 
-      <Paper withBorder p="md">
-        <Stack gap="md">
-          <Group align="end" grow className={classes.vocabularyToolbar}>
-            <TextInput label="Search vocabulary" placeholder="Danish or English" value={search}
-              onChange={(event) => setSearch(event.currentTarget.value)} leftSection={<IconSearch size={16} />} />
-            <Select label="Situation" value={situation} data={[...SITUATIONS]}
-              onChange={(value) => setSituation((value ?? "all") as SituationId)} allowDeselect={false} />
-          </Group>
-          <Group justify="space-between" align="center">
-            <Checkbox label="In saved lesson teaching" checked={savedOnly}
-              onChange={(event) => setSavedOnly(event.currentTarget.checked)} />
-            <Button variant="default" disabled={!catalog.data} loading={personal.loading} onClick={() => void personal.load()}>
-              Load saved lesson teaching
-            </Button>
-          </Group>
-          {personal.context && (
-            <Text role="status" size="sm" c="dimmed">
-              {claims.length} {claims.length === 1 ? "selected use has" : "selected uses have"} recorded teaching in this browser session. Open a word to see which meanings and forms were included.
-            </Text>
-          )}
-          {personal.message && <Alert color="blue" icon={<IconAlertCircle size={18} />} role="status">{personal.message}</Alert>}
-        </Stack>
+      <Paper withBorder p={{ base: "sm", sm: "lg" }} className={pageClasses.lookup}>
+        <Group align="end" className={pageClasses.lookupControls}>
+          <TextInput label="Search vocabulary" description="Danish word or form, or English meaning"
+            placeholder="Try ‘har’, ‘bicycle’ or ‘station’" value={search}
+            onChange={(event) => setSearch(event.currentTarget.value)} leftSection={<IconSearch size={18} />} size="md" />
+          <Select label="Situation" value={situation} data={[...SITUATIONS]}
+            onChange={(value) => setSituation((value ?? "all") as SituationId)} allowDeselect={false} size="md" />
+        </Group>
+        <Checkbox mt="md" label="In saved lesson teaching" description="Matches appear after saved teaching is loaded"
+          checked={savedOnly}
+          onChange={(event) => setSavedOnly(event.currentTarget.checked)} />
+        <Anchor href="#vocabulary-learning-tools" size="sm" mt="sm" className={pageClasses.toolsShortcut}>
+          Saved teaching and practice
+        </Anchor>
       </Paper>
 
-      {catalog.data && <VocabularyPractice context={personal.context} onInvalidate={personal.invalidate} />}
+      <Box className={pageClasses.contentLayout}>
+        <Stack gap="xl" className={pageClasses.results} id="vocabulary-results">
+          {catalog.isPending && <Text role="status">Loading vocabulary…</Text>}
+          {catalog.isError && (
+            <Alert color="red" icon={<IconAlertCircle size={18} />} title="Vocabulary unavailable" role="alert">
+              The reference library could not be loaded. <Button variant="subtle" size="compact-sm" onClick={() => void catalog.refetch()}>Try again</Button>
+            </Alert>
+          )}
+          {catalog.data && (
+            <>
+              <Group justify="space-between" align="baseline" gap="sm">
+                <Title order={2} size="h3">Reference library</Title>
+                <Text role="status" size="sm" c="dimmed" aria-live="polite">
+                  {entries.length} of {catalog.data.items.length} entries shown
+                </Text>
+              </Group>
+              {groups.length === 0 ? (
+                <Paper withBorder>
+                  <EmptyState icon={IconBook2} label="No vocabulary matches these filters."
+                    hint="Change the search, situation or saved-teaching filter." />
+                </Paper>
+              ) : groups.map((group) => (
+                <Box component="section" aria-labelledby={`vocabulary-${group.value}`} key={group.value}>
+                  <Group justify="space-between" align="baseline" mb="sm" gap="sm">
+                    <Title id={`vocabulary-${group.value}`} order={2} size="h3">{group.label}</Title>
+                    <Badge color="gray" variant="light">{group.entries.length}</Badge>
+                  </Group>
+                  <Stack component="ul" className={classes.vocabularyList} gap={6}>
+                    {group.entries.map((entry) => <EntryCard key={entry.entryId} entry={entry} claims={claims} />)}
+                  </Stack>
+                </Box>
+              ))}
+            </>
+          )}
+        </Stack>
 
-      {catalog.isPending && <Text role="status">Loading vocabulary…</Text>}
-      {catalog.isError && (
-        <Alert color="red" icon={<IconAlertCircle size={18} />} title="Vocabulary unavailable" role="alert">
-          The reference library could not be loaded. <Button variant="subtle" size="compact-sm" onClick={() => void catalog.refetch()}>Try again</Button>
-        </Alert>
-      )}
-      {catalog.data && (
-        <>
-          <Text role="status" size="sm" c="dimmed">{entries.length} of {catalog.data.items.length} entries shown</Text>
-          {groups.length === 0 ? (
-            <EmptyState icon={IconBook2} label="No vocabulary matches these filters."
-              hint="Change the search, situation or saved-teaching filter." />
-          ) : groups.map((group) => (
-            <Box component="section" aria-labelledby={`vocabulary-${group.value}`} key={group.value}>
-              <Title id={`vocabulary-${group.value}`} order={2} size="h2" mb="md">{group.label}</Title>
-              <Stack component="ul" className={classes.vocabularyList} gap="sm">
-                {group.entries.map((entry) => <EntryCard key={entry.entryId} entry={entry} claims={claims} />)}
-              </Stack>
-            </Box>
-          ))}
-        </>
-      )}
+        <Stack gap="md" className={pageClasses.learningTools}>
+          <Paper component="section" id="vocabulary-learning-tools" tabIndex={-1}
+            aria-labelledby="saved-teaching-title" withBorder p="md" className={`${pageClasses.toolCard} ${pageClasses.toolsTarget}`}>
+            <Stack gap="sm">
+              <Group gap="sm" wrap="nowrap">
+                <ThemeIcon color="gray" variant="light" size="lg" radius="md">
+                  <IconBookmark size={19} aria-hidden="true" />
+                </ThemeIcon>
+                <Box>
+                  <Title id="saved-teaching-title" order={2} size="h3">Saved lesson teaching</Title>
+                  <Text size="sm" c="dimmed">Connect this library to teaching saved in this browser session.</Text>
+                </Box>
+              </Group>
+              <Button variant="default" fullWidth disabled={!catalog.data} loading={personal.loading}
+                onClick={() => void personal.load()}>
+                Load saved lesson teaching
+              </Button>
+              {personal.context && (
+                <Text role="status" size="sm" c="dimmed">
+                  {claims.length} {claims.length === 1 ? "selected use has" : "selected uses have"} recorded teaching in this browser session. Open a word to see which meanings and forms were included.
+                </Text>
+              )}
+              {personal.message && <Alert color="blue" icon={<IconAlertCircle size={18} />} role="status">{personal.message}</Alert>}
+            </Stack>
+          </Paper>
+          {catalog.data && <VocabularyPractice context={personal.context} onInvalidate={personal.invalidate} />}
+        </Stack>
+      </Box>
     </Stack>
   );
 }

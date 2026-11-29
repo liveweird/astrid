@@ -195,6 +195,8 @@ it.each([false, true])(
   await user.click(screen.getByRole("button", { name: "Retry saved operation" }));
   expect(await screen.findByText("Jeg er Anna.")).toHaveAttribute("lang", "da");
   expect(await screen.findByRole("heading", { name: "Type the introduced subject word." })).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Go to activity" }));
+  expect(screen.getByRole("heading", { name: "Type the introduced subject word." })).toHaveFocus();
   expect(bodies).toEqual(['{"kind":"introduction"}', '{"kind":"introduction"}']);
   expect(listOutbox(practiceId)).toEqual([]);
   },

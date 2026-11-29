@@ -9,13 +9,13 @@
 
 1. The learner opens `/` while every `/api/` request is recorded.
    - *Expected*: **Learn Danish** is the page heading. **Module 1: First steps** retains fifteen lesson starts; **A day of work and study**
-     adds five separately named P1 starts, for exactly twenty lesson starts total. The **Review** section
+     adds five separately named P1 starts. The **Review** section
      retains exactly three fixed practice starts whose copy limits their scope to familiar words,
      sentence order, verb forms and articles.
-2. They inspect the navigation and follow **Review**.
+2. They follow **Places and journeys** from the course outline, then **Review** from the primary navigation.
    - *Expected*: **Lessons** is initially active, **Engine playground** is secondary under
      **Developer tools** and links to `/playground`; Review changes the URL to `/#review`, becomes
-     active and focuses the Review heading.
+     active and focuses the Review heading. The course link focuses its own heading before that.
 3. The request record is inspected.
    - *Expected*: neither the initial home nor review-anchor navigation made any learning API request.
 
@@ -60,9 +60,13 @@ Runs once with a light preference and once with a dark preference.
    - *Expected*: its expanded state is exposed; **Lessons**, **Review**, **Engine playground** and
      footer **Changelog** are visible, **Developer tools** labels the secondary
      destination, the unread marker remains visible, and the open drawer also passes axe/reflow.
-3. They follow **Review** from the drawer.
+3. They close the drawer with Escape and reopen it with Enter.
+   - *Expected*: Escape returns focus to **Toggle navigation**.
+4. They follow **Review** from the drawer.
    - *Expected*: `/#review` focuses a visible, unclipped Review heading below the fixed header; the
      focused review section still has zero axe violations and no horizontal overflow.
+5. They reopen the drawer, focus **Vocabulary** and widen the window.
+   - *Expected*: the drawer closes and focus moves to the visible desktop navigation control.
 
 ## Not covered here (and why)
 

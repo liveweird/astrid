@@ -1,5 +1,5 @@
-import { Accordion, Box, SimpleGrid, Stack, Text, Title } from "@mantine/core";
-import { IconBook2 } from "@tabler/icons-react";
+import { Accordion, Box, Button, SimpleGrid, Stack, Text, Title } from "@mantine/core";
+import { IconArrowDown, IconBook2 } from "@tabler/icons-react";
 import { useState } from "react";
 import type { PracticeSession } from "../../api/models";
 
@@ -12,10 +12,11 @@ type SupportSectionsProps = {
   introductionControlRef: React.RefObject<HTMLButtonElement | null>;
   lessonContentRef: React.RefObject<HTMLParagraphElement | null>;
   onSupport: (kind: PracticeSupportKind, position?: number) => void;
+  onGoToActivity?: () => void;
   introductionOnly?: boolean;
 };
 
-export default function SupportSections({ session, disabled, introductionContentRef, introductionControlRef, lessonContentRef, onSupport, introductionOnly = false }: SupportSectionsProps) {
+export default function SupportSections({ session, disabled, introductionContentRef, introductionControlRef, lessonContentRef, onSupport, onGoToActivity, introductionOnly = false }: SupportSectionsProps) {
   const exercise = session.currentExercise;
   const item = session.items.find((candidate) => candidate.position === session.cursor);
   const [introductionDisclosure, setIntroductionDisclosure] = useState({
@@ -60,6 +61,10 @@ export default function SupportSections({ session, disabled, introductionContent
                         size="sm"
                         mt={4}
                       >{section.body}</Text>
+                      {index === 0 && onGoToActivity && (
+                        <Button mt="sm" variant="light" onClick={onGoToActivity}
+                          rightSection={<IconArrowDown size={16} aria-hidden="true" />}>Go to activity</Button>
+                      )}
                     </Box>
                   ))}
                 </SimpleGrid>

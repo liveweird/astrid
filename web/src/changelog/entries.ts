@@ -10,6 +10,15 @@ export interface ChangelogEntry {
 // application does not fetch or reconstruct release notes at runtime.
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.26.0",
+    date: "2026-11-29",
+    body: `**Find your way through Astrid more easily.**
+
+- Jump to a topic from the course outline, scan shorter lesson rows, and resume your saved practice from Lessons.
+- Search for Danish words or English meanings in Vocabulary, with saved teaching and practice close at hand.
+- Open the mobile navigation as a keyboard-accessible drawer and jump from a lesson introduction to the current activity.`,
+  },
+  {
     version: "0.25.1",
     date: "2026-11-22",
     body: `**Meet Astrid's new portrait.**

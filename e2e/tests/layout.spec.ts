@@ -34,7 +34,7 @@ async function expectNoHorizontalOverflow(page: Page, state: string) {
 async function expectInsideViewport(page: Page, accessibleName: string) {
   const control = page.getByRole("button", { name: accessibleName });
   const box = await control.boundingBox();
-  const headerBox = await page.locator("header").boundingBox();
+  const headerBox = await page.getByRole("banner").boundingBox();
   expect(box, `${accessibleName} must have a rendered box`).not.toBeNull();
   expect(headerBox, "header must have a rendered box").not.toBeNull();
   expect(box!.x, `${accessibleName} left edge`).toBeGreaterThanOrEqual(0);
@@ -93,8 +93,9 @@ test("all pilot formats and recovery states reflow at 320px with 200% text", asy
   await page.keyboard.press(tab);
 
   await page.getByRole("button", { name: "Toggle navigation" }).click();
-  await expect(page.getByRole("navigation")).toBeVisible();
-  await page.getByRole("button", { name: "Toggle navigation" }).click();
+  const navigation = page.getByRole("dialog", { name: "Navigation" });
+  await expect(navigation.getByRole("navigation")).toBeVisible();
+  await navigation.getByRole("button", { name: "Close navigation" }).click();
   await expectNoHorizontalOverflow(page, "present-form exercise");
   await expectUnclippedLabels(page);
 

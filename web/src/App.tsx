@@ -1,5 +1,5 @@
 import {
-  ActionIcon, AppShell, Box, Burger, Divider, Group, Indicator, Loader, NavLink, ScrollArea, Text, Tooltip,
+  ActionIcon, AppShell, Box, Burger, Divider, Drawer, Group, Indicator, Loader, NavLink, ScrollArea, Text, Tooltip,
   useComputedColorScheme, useMantineColorScheme,
 } from "@mantine/core";
 import { useDisclosure, useMediaQuery } from "@mantine/hooks";
@@ -7,7 +7,7 @@ import {
   IconBook2, IconFlask, IconHistory, IconLayoutSidebarLeftCollapse, IconLayoutSidebarLeftExpand, IconMoon,
   IconRefresh, IconSun, IconVocabulary,
 } from "@tabler/icons-react";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link as RouterLink, Route, Routes, useLocation, useMatch, useNavigationType } from "react-router-dom";
 import BrandMark from "./components/BrandMark";
 import ChangelogErrorBoundary from "./components/ChangelogErrorBoundary";
@@ -24,9 +24,10 @@ const Changelog = lazy(() => import("./pages/Changelog"));
 
 function storedRail() {
   try {
-    return localStorage.getItem("astrid.viewSettings.appShell.navCollapsed") === "true";
+    const choice = localStorage.getItem("astrid.viewSettings.appShell.navCollapsed");
+    return choice === null ? undefined : choice === "true";
   } catch {
-    return false;
+    return undefined;
   }
 }
 
@@ -50,59 +51,34 @@ interface NavigationProps {
 }
 
 function PrimaryNavigation({ changelog, changelogUnseen, close, lessons, playground, review, rail, vocabulary }: NavigationProps) {
+  const link = (to: string, label: string, active: boolean, icon: ReactNode) => {
+    const item = (
+      <NavLink component={RouterLink} to={to} active={active}
+        aria-current={active ? (to === "/#review" ? "location" : "page") : undefined}
+        label={rail ? undefined : label} leftSection={icon} aria-label={label}
+        className={rail ? classes.railLink : undefined} onClick={close} />
+    );
+    return rail ? <Tooltip label={label} position="right">{item}</Tooltip> : item;
+  };
   return (
     <>
-      <AppShell.Section grow component={ScrollArea}>
-        {!rail && <Text size="xs" fw={650} c="dimmed" px="sm" py="xs">Learn Danish</Text>}
-        <NavLink
-          component={RouterLink}
-          to="/"
-          active={lessons && !review}
-          label={rail ? undefined : "Lessons"}
-          leftSection={<IconBook2 size={19} stroke={1.6} />}
-          aria-label="Lessons"
-          className={rail ? classes.railLink : undefined}
-          onClick={close}
-        />
-        <NavLink
-          component={RouterLink}
-          to="/#review"
-          active={review}
-          label={rail ? undefined : "Review"}
-          leftSection={<IconRefresh size={19} stroke={1.6} />}
-          aria-label="Review"
-          className={rail ? classes.railLink : undefined}
-          onClick={close}
-        />
-        <NavLink
-          component={RouterLink}
-          to="/vocabulary"
-          active={vocabulary}
-          label={rail ? undefined : "Vocabulary"}
-          leftSection={<IconVocabulary size={19} stroke={1.6} />}
-          aria-label="Vocabulary"
-          className={rail ? classes.railLink : undefined}
-          onClick={close}
-        />
-        {!rail && <Text size="xs" fw={650} c="dimmed" px="sm" pt="lg" pb="xs">Developer tools</Text>}
-        <NavLink component={RouterLink} to="/playground" active={playground} label={rail ? undefined : "Engine playground"}
-          leftSection={<IconFlask size={19} stroke={1.6} />} aria-label="Engine playground"
-          className={rail ? classes.railLink : undefined} onClick={close} />
+      <AppShell.Section grow component={ScrollArea} className={classes.navScroll}>
+        <Box role="group" aria-label="Learn Danish" className={classes.navGroup}>
+          {!rail && <Text size="xs" fw={650} c="dimmed" className={classes.navCaption}>Learn Danish</Text>}
+          {link("/", "Lessons", lessons && !review, <IconBook2 size={20} stroke={1.7} aria-hidden="true" />)}
+          {link("/#review", "Review", review, <IconRefresh size={20} stroke={1.7} aria-hidden="true" />)}
+          {link("/vocabulary", "Vocabulary", vocabulary, <IconVocabulary size={20} stroke={1.7} aria-hidden="true" />)}
+        </Box>
+        <Box role="group" aria-label="Developer tools" className={classes.navGroup}>
+          {rail ? <Divider my={4} mx="xs" /> : <Text size="xs" fw={650} c="dimmed" className={classes.navCaption}>Developer tools</Text>}
+          {link("/playground", "Engine playground", playground, <IconFlask size={20} stroke={1.7} aria-hidden="true" />)}
+        </Box>
       </AppShell.Section>
-      <AppShell.Section>
-        <Divider mb="xs" />
-        <NavLink
-          component={RouterLink}
-          to="/changelog"
-          active={changelog}
-          label={rail ? undefined : "Changelog"}
-          leftSection={<Indicator disabled={!changelogUnseen} size={7} color="red" offset={2}
-            title={changelogUnseen ? "What's new" : undefined}><IconHistory size={19} stroke={1.6} /></Indicator>}
-          aria-label="Changelog"
-          className={rail ? classes.railLink : undefined}
-          onClick={close}
-        />
-        <Box ta="center" py={4}>
+      <AppShell.Section className={classes.navFooter}>
+        {link("/changelog", "Changelog", changelog,
+          <Indicator disabled={!changelogUnseen} size={7} color="red" offset={2}
+            title={changelogUnseen ? "What's new" : undefined}><IconHistory size={20} stroke={1.7} aria-hidden="true" /></Indicator>)}
+        <Box ta={rail ? "center" : "start"} className={classes.navVersion}>
           <VersionStamp href="/changelog" compact={rail} className={classes.versionStamp} />
         </Box>
       </AppShell.Section>
@@ -130,20 +106,25 @@ function PracticeRoute() {
 }
 
 /**
- * A pushed navigation moves focus to the main landmark, as a full page load restarts the reading
- * position there (the skip link does the same natively). Replaces
- * (Practice binding its run) and history traversals leave focus where the user has it.
+ * A pushed navigation moves focus to the main landmark or a linked course heading or row.
+ * A direct course deep link also needs to focus its target once React renders it. Practice's
+ * URL replacement and subsequent history traversals leave focus in place.
  */
 function useRouteChangeFocus() {
-  const { hash, key } = useLocation();
+  const { hash, key, pathname } = useLocation();
   const navigationType = useNavigationType();
+  const initialLoad = useRef(true);
   useEffect(() => {
-    if (navigationType !== "PUSH") return;
-    const anchored = hash.startsWith("#lesson-") ? document.getElementById(hash.slice(1)) : null;
-    const target = hash === "#review" ? document.getElementById("review") : anchored ?? document.getElementById("main-content");
-    target?.focus();
-    if (hash === "#review" || anchored) target?.scrollIntoView({ block: "start" });
-  }, [hash, key, navigationType]);
+    const firstRender = initialLoad.current;
+    initialLoad.current = false;
+    if (navigationType !== "PUSH" && !firstRender) return;
+    const courseAnchor = pathname === "/" && (hash === "#review" || /^#(?:course|lesson)-/.test(hash));
+    const anchored = courseAnchor ? document.getElementById(hash.slice(1)) : null;
+    if (anchored) {
+      anchored.focus({ preventScroll: true });
+      anchored.scrollIntoView({ block: "start" });
+    } else if (navigationType === "PUSH") document.getElementById("main-content")?.focus();
+  }, [hash, key, navigationType, pathname]);
 }
 
 function RouteContent() {
@@ -169,12 +150,16 @@ function RouteContent() {
 }
 
 export default function App() {
-  const [opened, { toggle, close }] = useDisclosure();
+  const [opened, { open, close }] = useDisclosure();
+  const mobileNavTrigger = useRef<HTMLButtonElement>(null);
+  const railToggle = useRef<HTMLButtonElement>(null);
   const [collapsed, setCollapsed] = useState(storedRail);
-  const desktop = useMediaQuery("(min-width: 48em)");
+  const desktop = useMediaQuery("(min-width: 48em)", false, { getInitialValueInEffect: false });
+  const tablet = useMediaQuery("(min-width: 48em) and (max-width: 63.99em)");
   const { setColorScheme } = useMantineColorScheme();
   const colorScheme = useComputedColorScheme("light", { getInitialValueInEffect: false });
-  const rail = collapsed && (desktop || !opened);
+  const rail = collapsed ?? tablet;
+  const mobileNavigationOpen = opened && !desktop;
   useRouteChangeFocus();
   const location = useLocation();
   const changelog = useMatch("/changelog") !== null;
@@ -185,54 +170,69 @@ export default function App() {
   const vocabulary = useMatch("/vocabulary") !== null;
   const changelogUnseen = useChangelogUnseen();
   useEffect(() => {
-    if (desktop) close();
-  }, [close, desktop]);
+    if (desktop && opened) {
+      close();
+      railToggle.current?.focus({ preventScroll: true });
+    }
+  }, [close, desktop, opened]);
+  useEffect(() => close(), [close, location.key]);
   const changeRail = () => {
-    const next = !collapsed;
+    const next = !rail;
     setCollapsed(next);
     persistRail(next);
   };
+  const dismissNavigation = () => {
+    close();
+    window.requestAnimationFrame(() => mobileNavTrigger.current?.focus());
+  };
+  const navigation = { changelog, changelogUnseen, close, lessons, playground, review, vocabulary };
 
   return (
     <AppShell
-      header={{ height: "3rem" }}
-      navbar={{ width: { base: 240, sm: rail ? 64 : 240 }, breakpoint: "sm", collapsed: { mobile: !opened } }}
+      header={{ height: 56 }}
+      navbar={{ width: rail ? 64 : 216, breakpoint: "sm", collapsed: { mobile: true } }}
       padding="md"
     >
       <AppShell.Header>
         <a href="#main-content" className="skip-link">
           {learningExercise ? "Skip to learning exercise" : "Skip to main content"}
         </a>
-        <Group h="3rem" px={{ base: "xs", sm: "md" }} justify="space-between" wrap="nowrap">
-          <Group gap="sm" wrap="nowrap">
+        <Group className={classes.headerBar} justify="space-between" gap="0.25rem" wrap="nowrap">
+          <Group gap="0.25rem" wrap="nowrap">
             <Burger
+              ref={mobileNavTrigger}
               opened={opened}
-              onClick={toggle}
+              onClick={open}
               hiddenFrom="sm"
               size="sm"
+              className={classes.headerControl}
               aria-label="Toggle navigation"
-              aria-expanded={opened}
-              aria-controls="primary-navigation"
+              aria-haspopup="dialog"
+              aria-expanded={mobileNavigationOpen}
+              aria-controls="mobile-navigation"
             />
-            <Tooltip label={collapsed ? "Expand navigation" : "Collapse navigation"} position="right">
+            <RouterLink to="/" className={classes.brandLink} aria-label="Astrid home"><BrandMark /></RouterLink>
+            <Tooltip label={rail ? "Expand navigation" : "Collapse navigation"} position="right">
               <ActionIcon
+                ref={railToggle}
                 visibleFrom="sm"
                 variant="subtle"
                 color="gray"
+                className={classes.headerControl}
                 onClick={changeRail}
-                aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
-                aria-expanded={!collapsed}
+                aria-label={rail ? "Expand navigation" : "Collapse navigation"}
+                aria-expanded={!rail}
                 aria-controls="primary-navigation"
               >
-                {collapsed ? <IconLayoutSidebarLeftExpand size={18} /> : <IconLayoutSidebarLeftCollapse size={18} />}
+                {rail ? <IconLayoutSidebarLeftExpand size={19} /> : <IconLayoutSidebarLeftCollapse size={19} />}
               </ActionIcon>
             </Tooltip>
-            <BrandMark />
           </Group>
           <Tooltip label={colorScheme === "dark" ? "Use light theme" : "Use dark theme"}>
             <ActionIcon
               variant="subtle"
               color="gray"
+              className={classes.headerControl}
               aria-label={colorScheme === "dark" ? "Use light theme" : "Use dark theme"}
               onClick={() => setColorScheme(colorScheme === "dark" ? "light" : "dark")}
             >
@@ -242,21 +242,21 @@ export default function App() {
         </Group>
       </AppShell.Header>
 
-      <AppShell.Navbar id="primary-navigation" p="xs" data-mobile-opened={opened || undefined}>
-        <PrimaryNavigation
-          changelog={changelog}
-          changelogUnseen={changelogUnseen}
-          close={close}
-          lessons={lessons}
-          playground={playground}
-          review={review}
-          rail={rail}
-          vocabulary={vocabulary}
-        />
+      <AppShell.Navbar id="primary-navigation" aria-label="Primary navigation" p="xs" visibleFrom="sm">
+        <PrimaryNavigation {...navigation} rail={rail} />
       </AppShell.Navbar>
 
+      <Drawer opened={mobileNavigationOpen} onClose={dismissNavigation} title="Navigation" size="min(21rem, 100vw)"
+        transitionProps={{ duration: 0 }}
+        returnFocus={false} keepMounted padding="sm" classNames={{ title: classes.drawerTitle, header: classes.drawerHeader }}
+        closeButtonProps={{ "aria-label": "Close navigation", className: classes.headerControl }}>
+        <Box component="nav" id="mobile-navigation" aria-label="Primary navigation">
+          {mobileNavigationOpen && <PrimaryNavigation {...navigation} rail={false} />}
+        </Box>
+      </Drawer>
+
       <AppShell.Main id="main-content" tabIndex={-1}>
-        <RouteContent />
+        <Box className={classes.contentFrame}><RouteContent /></Box>
       </AppShell.Main>
     </AppShell>
   );

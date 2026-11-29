@@ -46,9 +46,9 @@ export default function PracticeChooser({ selected, busy, canCancel, message, on
     target?.scrollIntoView({ block: "start", inline: "nearest" });
   }, [selected]);
   return (
-    <Stack maw={760} gap="lg" className={`${classes.playground} ${classes.practice}`}>
+    <Stack maw={920} mx="auto" gap="lg" className={`${classes.playground} ${classes.practice}`}>
       <Box>
-        <Title ref={headingRef} tabIndex={-1} order={1} size="h2">Choose your practice</Title>
+        <Title ref={headingRef} tabIndex={-1} order={1} className={classes.practiceTitle}>Choose your practice</Title>
         <Text c="dimmed" mt="xs">Choose one focus for this run. You can start another without removing saved practice.</Text>
       </Box>
       {message && <Alert icon={<IconAlertCircle size={18} />} color="red" role="alert">{message}</Alert>}
@@ -83,8 +83,8 @@ export function PracticeHeading({ session, busy, onStartNew }: {
   return (
     <Group justify="space-between" align="start">
       <Box>
-        <Title order={1} size="h2">{session.title}</Title>
-        <Text c="dimmed">{session.followUp ? "A focused review" : "A short practice"} in {session.itemCount} {session.itemCount === 1 ? "part" : "parts"}. {knownAnswerRequired ? "Continue after a saved answer with a known outcome." : "Continue after any saved answer."}</Text>
+        <Title order={1} className={classes.practiceTitle}>{session.title}</Title>
+        <Text c="dimmed" maw="60ch" mt={4}>{session.followUp ? "A focused review" : "A short practice"} in {session.itemCount} {session.itemCount === 1 ? "part" : "parts"}. {knownAnswerRequired ? "Continue after a saved answer with a known outcome." : "Continue after any saved answer."}</Text>
         {session.followUp && <Button component="a" variant="subtle" px={0} href={`/practice?session=${encodeURIComponent(session.followUp.sourcePracticeSessionId)}`}>Source practice</Button>}
       </Box>
       <Button variant="subtle" color="gray" disabled={busy} onClick={onStartNew}>Start new practice</Button>
@@ -102,7 +102,7 @@ export function EmptyPractice({ error, unavailable, pending, busy, focusRef, onS
   onRetry: () => void;
 }) {
   return (
-    <Stack maw={760} className={`${classes.playground} ${classes.practice}`}>
+    <Stack maw={920} mx="auto" className={`${classes.playground} ${classes.practice}`}>
       <PracticeError message={error} uncertain={false} recoveryUnavailable={unavailable}
         pending={pending} retryDisabled={busy} focusRef={focusRef} onStartNew={onStartNew} onRetry={onRetry} />
       {!unavailable && <Button disabled={busy} onClick={onStartNew}>Start new practice</Button>}

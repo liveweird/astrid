@@ -83,3 +83,7 @@ After saving introductions through the isolated API for all fifteen First steps 
 ### A short review can open a long introduction
 
 At 390 × 844, the two full runs rendered 84 and 63 deduplicated teaching cards from their selected sources. The first activity heading was 6,931 and 5,869 CSS px from the document top, respectively. These runs had different saved seeds and selected sources. The measurements are examples of content length and scroll distance, rather than a browser comparison. An explicit **Go to first activity** action after teaching is saved would address the distance before changing any exposure policy. Test focus movement to the activity heading, keyboard access, reload and narrow or enlarged text. Any later change to which cards count as opened needs a separate exposure design.
+
+## Observed follow-up — 29 November 2026
+
+The interface refresh shows ready activities and eligible lessons separately in mixed review preparation. A **Go to activity** button appears with the first teaching card once the introduction is saved. It moves focus to the current activity heading and keeps the introduction available. Chromium and WebKit verified the jump in cumulative review and Places and journeys, at 320 CSS px with 200% text in both colour schemes. Required introduction recovery tests also verify that the activity stays hidden while the teaching result is uncertain. This completes BL-075. BL-074 still tracks clearer result headings and counts.

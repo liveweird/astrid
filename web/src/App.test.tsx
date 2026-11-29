@@ -1,4 +1,4 @@
-import { act, screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "./App";
 import { APP_VERSION } from "./changelog/version";
@@ -6,7 +6,7 @@ import { renderWithProviders } from "./test/render";
 
 vi.mock("./pages/playground/Playground", () => ({ default: () => <div>Learning workspace</div> }));
 vi.mock("./pages/lessons/Lessons", () => ({ default: () => (
-  <div><h1>Learn Danish</h1><h2 id="review" tabIndex={-1}>Review</h2><div id="lesson-module-one-groups" tabIndex={-1}>Group lesson</div></div>
+  <div><h1>Learn Danish</h1><h2 id="review" tabIndex={-1}>Review</h2><h2 id="course-first-steps" tabIndex={-1}>First steps</h2><div id="lesson-module-one-groups" tabIndex={-1}>Group lesson</div></div>
 ) }));
 vi.mock("./pages/vocabulary/Vocabulary", async () => {
   const { Link } = await import("react-router-dom");
@@ -73,7 +73,8 @@ describe("App theme", () => {
     expect(screen.getByRole("button", { name: "Use dark theme" })).toBeVisible();
   });
 
-  it("exposes native navigation semantics and the burger state", async () => {
+  it("opens a labelled mobile navigation dialog and returns focus on dismissal", async () => {
+    vi.stubGlobal("matchMedia", vi.fn(darkPreference));
     localStorage.setItem("astrid.viewSettings.appShell.navCollapsed", "true");
     renderWithProviders(<App />);
 
@@ -82,8 +83,9 @@ describe("App theme", () => {
     expect(navigation).toHaveAttribute("id", "primary-navigation");
     expect(screen.getByRole("link", { name: "Lessons" })).toHaveAttribute("href", "/");
     expect(screen.getByRole("link", { name: "Vocabulary" })).toHaveAttribute("href", "/vocabulary");
-    expect(burger).toHaveAttribute("aria-controls", "primary-navigation");
     expect(burger).toHaveAttribute("aria-expanded", "false");
+    expect(burger).toHaveAttribute("aria-controls", "mobile-navigation");
+    expect(document.getElementById("mobile-navigation")).not.toBeVisible();
     const railToggle = screen.getByLabelText("Expand navigation");
     expect(railToggle).toHaveAttribute("aria-controls", "primary-navigation");
     expect(railToggle).toHaveAttribute("aria-expanded", "false");
@@ -91,7 +93,15 @@ describe("App theme", () => {
     await userEvent.click(burger);
 
     expect(burger).toHaveAttribute("aria-expanded", "true");
-    expect(navigation).toHaveAttribute("data-mobile-opened");
+    const drawer = await screen.findByRole("dialog", { name: "Navigation" });
+    const mobileNavigation = within(drawer).getByRole("navigation");
+    expect(mobileNavigation).toHaveAttribute("id", "mobile-navigation");
+    expect(burger).toHaveAttribute("aria-controls", "mobile-navigation");
+    expect(within(mobileNavigation).getByRole("link", { name: "Lessons" })).toHaveAttribute("aria-current", "page");
+
+    await userEvent.click(within(drawer).getByRole("button", { name: "Close navigation" }));
+    await waitFor(() => expect(burger).toHaveFocus());
+    expect(burger).toHaveAttribute("aria-expanded", "false");
   });
 
   it("links to a lazy changelog and clears the what's-new marker when it opens", async () => {
@@ -155,6 +165,13 @@ describe("App routes", () => {
   beforeEach(() => {
     practiceTestState.mounts = 0;
     localStorage.clear();
+  });
+
+  it("focuses a directly linked course heading on first load", () => {
+    window.history.replaceState(null, "", "/#course-first-steps");
+    renderWithProviders(<App />);
+
+    expect(screen.getByRole("heading", { name: "First steps" })).toHaveFocus();
   });
 
   it("keeps the practice mounted through its own URL binding and restarts it from a pushed bare-practice link", async () => {

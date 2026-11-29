@@ -288,7 +288,7 @@ test("practice advances with native keyboard focus in a short enlarged-text wind
   const heading = page.locator("h2[tabindex='-1']");
   await expect(heading).toBeFocused();
   const box = await heading.boundingBox();
-  const header = await page.locator("header").boundingBox();
+  const header = await page.getByRole("banner").boundingBox();
   expect(box!.y).toBeGreaterThanOrEqual(header!.height);
   expect(box!.y).toBeLessThan(360);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();

@@ -178,7 +178,7 @@ test("vocabulary search details and lesson links remain passive and keyboard acc
     if (new URL(request.url()).pathname.startsWith("/api/") && request.method() !== "GET") mutations.push(request.url());
   });
   await page.goto("/");
-  await page.getByRole("navigation").getByRole("link", { name: "Vocabulary", exact: true }).click();
+  await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Vocabulary", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Vocabulary", exact: true })).toBeVisible();
   await expect(page.locator("#main-content")).toBeFocused();
   await expect(page.getByText("79 of 79 entries shown", { exact: true })).toBeVisible();
@@ -203,7 +203,7 @@ test("vocabulary search details and lesson links remain passive and keyboard acc
   await expect(row).toBeFocused();
   await expect(row.getByRole("heading", { name: "Walking to the station and home", exact: true })).toBeVisible();
   const bounds = await row.boundingBox();
-  const header = await page.locator("header").boundingBox();
+  const header = await page.getByRole("banner").boundingBox();
   expect(bounds!.y).toBeGreaterThanOrEqual(header!.y + header!.height - 1);
   expect(mutations).toEqual([]);
   expect((await page.context().cookies()).some((cookie) => cookie.name === "astrid_session")).toBe(false);
@@ -240,6 +240,8 @@ for (const theme of ["light", "dark"] as const) {
     await expect(page.getByText("79 of 79 entries shown", { exact: true })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("data-mantine-color-scheme", theme);
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe("32px");
+    await page.getByRole("link", { name: "Saved teaching and practice", exact: true }).click();
+    await expect(page.getByRole("region", { name: "Saved lesson teaching", exact: true })).toBeFocused();
     expect((await page.request.post("/api/v1/development-session", { headers: PRACTICE_HEADERS, data: {} })).status()).toBe(200);
     const owner = await (await page.request.get("/api/v1/vocabulary-context")).json() as TeachingContext;
     const runId = crypto.randomUUID();

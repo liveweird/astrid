@@ -14,7 +14,7 @@
 2. They press Tab (Alt+Tab in WebKit on macOS).
    - *Expected*: the "Skip to learning exercise" link was off-screen before and is now focused and
      in the viewport; a second Tab moves on.
-3. They open and close the navigation drawer.
+3. They open the navigation drawer and close it with **Close navigation**.
    - *Expected*: the navigation is visible while open; the exercise has no horizontal overflow and
      no clipped badge/accordion/button labels.
 4. They open **Learn this first**, **Show hint**, then answer and check.

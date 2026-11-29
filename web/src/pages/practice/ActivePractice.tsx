@@ -1,4 +1,4 @@
-import { Badge, Box, Button, Divider, Group, Paper, Stack, Text, Title } from "@mantine/core";
+import { Badge, Box, Button, Group, Paper, Stack, Text, Title } from "@mantine/core";
 import type { Attempt, GapSelection, MatchingPair, PracticeSession } from "../../api/models";
 import ExercisePrompt from "../../components/ExercisePrompt";
 import FeedbackPanel from "../../components/FeedbackPanel";
@@ -70,6 +70,7 @@ type ActivePracticeProps = {
   onGapSelections: (value: GapSelection[]) => void;
   onMatchingPairs: (value: MatchingPair[]) => void;
   onSupport: (kind: PracticeSupportKind, position?: number) => void;
+  onGoToActivity: () => void;
   onSubmit: () => void;
   onAdvance: () => void;
   onRetry: () => void;
@@ -88,7 +89,7 @@ function isAnswerReady(
     ? order.length > 0 : order.length === exercise.prompt.blocks.length;
 }
 
-export default function ActivePractice({ session, blocked, busy, text, order, gapSelections, matchingPairs, matchingInteractionId, attempt, feedbackRef, gapFocusRef, matchingFocusRef, hintRef, introductionRef, introductionControlRef, itemRef, lessonRef, onText, onOrder, onGapSelections, onMatchingPairs, onSupport, onSubmit, onAdvance, onRetry }: ActivePracticeProps) {
+export default function ActivePractice({ session, blocked, busy, text, order, gapSelections, matchingPairs, matchingInteractionId, attempt, feedbackRef, gapFocusRef, matchingFocusRef, hintRef, introductionRef, introductionControlRef, itemRef, lessonRef, onText, onOrder, onGapSelections, onMatchingPairs, onSupport, onGoToActivity, onSubmit, onAdvance, onRetry }: ActivePracticeProps) {
   const exercise = session.currentExercise;
   const item = session.items.find((candidate) => candidate.position === session.cursor);
   if (!exercise || !item) return null;
@@ -108,12 +109,13 @@ export default function ActivePractice({ session, blocked, busy, text, order, ga
   }
   return (
     <>
-      <SupportSections session={session} disabled={blocked} introductionContentRef={introductionRef} introductionControlRef={introductionControlRef} lessonContentRef={lessonRef} onSupport={onSupport} />
-      <Paper withBorder shadow="xs" className={classes.exerciseCard}>
+      <SupportSections session={session} disabled={blocked} introductionContentRef={introductionRef} introductionControlRef={introductionControlRef} lessonContentRef={lessonRef} onSupport={onSupport} onGoToActivity={onGoToActivity} />
+      <Paper withBorder className={classes.exerciseCard}>
         <Stack gap="lg">
-          <Group justify="space-between"><Text fw={650}>Practice item {item.position + 1}</Text><Badge variant="light" color="astrid">{targetBadge(exercise)}</Badge></Group>
-          <Divider />
-          <Box><Title ref={itemRef} tabIndex={-1} order={2} size="h4">{exercise.instruction}</Title><Text lang="en" c="dimmed" mt={4}>{exercise.context}</Text></Box>
+          <Stack gap="xs" align="start">
+            <Badge variant="light" color="astrid" className={classes.exerciseTarget}>{targetBadge(exercise)}</Badge>
+            <Box><Title ref={itemRef} tabIndex={-1} order={2} size="h3">{exercise.instruction}</Title><Text lang="en" c="dimmed" mt={4}>{exercise.context}</Text></Box>
+          </Stack>
           <ExercisePrompt
             exercise={exercise}
             text={text}

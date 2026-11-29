@@ -1,12 +1,12 @@
 import { Alert, Badge, Box, Button, Group, Paper, Stack, Text, Title } from "@mantine/core";
-import { IconAlertCircle, IconBookmark, IconBook2 } from "@tabler/icons-react";
-import { useEffect, useRef, useState } from "react";
+import { IconAlertCircle, IconArrowRight, IconBookmark } from "@tabler/icons-react";
+import { useEffect, useRef, useState, type MouseEvent, type RefObject } from "react";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 import {
   ApiError, loadPracticeContext, loadPracticeReviewContext, startDevelopmentSession,
 } from "../../api/client";
 import type { PracticeProfile, PracticeReviewContext } from "../../api/models";
-import classes from "../../theme.module.css";
+import themeClasses from "../../theme.module.css";
 import { outboxEntry, PracticeCatalogError, practiceError } from "../practice/practiceOperations";
 import {
   EXISTING_PRACTICE_PROFILES, MODULE_ONE_PROFILES, VOCABULARY_P1_PROFILES, VOCABULARY_P2_PROFILES,
@@ -16,6 +16,7 @@ import {
 import {
   PracticePersistenceError, savedPracticeId, saveRunWithCreation,
 } from "../practice/practiceRecovery";
+import classes from "./Lessons.module.css";
 
 type LessonKind = "Grammar" | "Vocabulary" | "Combined";
 
@@ -59,38 +60,128 @@ function freshSeed() {
   return crypto.getRandomValues(new Uint32Array(1))[0]! & 0x7fffffff;
 }
 
-function ProfileRow({ profile, number, kind, busy, onStart }: {
+function SavedRunChoice({ profile, resumeId, busy, onCancel, onStart, choiceRef }: {
+  profile: PracticeProfile;
+  resumeId: string;
+  busy: boolean;
+  onCancel: () => void;
+  onStart: (profile: PracticeProfile) => void;
+  choiceRef: RefObject<HTMLDivElement | null>;
+}) {
+  return (
+    <Alert ref={choiceRef} tabIndex={-1} color="orange" title="Choose what to do with saved practice"
+      className={classes.savedRunChoice}>
+      <Text size="sm">
+        Resume the saved run, or start {profile.title} as a separate new run. The saved run will remain available.
+      </Text>
+      <Group mt="sm" className={classes.choiceActions}>
+        <Button component={RouterLink} to={`/practice?session=${encodeURIComponent(resumeId)}`}>
+          Resume saved practice
+        </Button>
+        <Button variant="light" loading={busy} onClick={() => onStart(profile)}>Start new practice</Button>
+        <Button variant="default" disabled={busy} onClick={onCancel}>Cancel</Button>
+      </Group>
+    </Alert>
+  );
+}
+
+function ProfileRow({ profile, number, kind, busy, pending, resumeId, choiceRef, onCancel, onStart, onStartNew }: {
   profile: PracticeProfile;
   number?: number;
   kind: LessonKind;
   busy: boolean;
-  onStart: (profile: PracticeProfile) => void;
+  pending: boolean;
+  resumeId: string | null;
+  choiceRef: RefObject<HTMLDivElement | null>;
+  onCancel: () => void;
+  onStart: (profile: PracticeProfile, trigger: HTMLButtonElement) => void;
+  onStartNew: (profile: PracticeProfile) => void;
 }) {
   return (
-    <Paper component="li" id={`lesson-${profile.focusId}`} tabIndex={-1} withBorder p="md" className={classes.lessonRow}>
-      {number && <Text className={classes.lessonNumber} aria-hidden="true">{number}</Text>}
+    <Box component="li" id={`lesson-${profile.focusId}`} tabIndex={-1} className={classes.lessonRow}>
+      {number && <Text className={classes.lessonNumber} aria-hidden="true">{String(number).padStart(2, "0")}</Text>}
       <Box className={classes.lessonBody}>
-        <Group gap="xs" align="center">
+        <Group gap="xs" align="center" className={classes.lessonHeading}>
           <Title order={3} size="h3">{profile.title}</Title>
           <Badge color="gray" variant="light">{kind}</Badge>
         </Group>
         <Text c="dimmed" size="sm" mt={4}>{profile.description}</Text>
-        <Text c="dimmed" size="xs" mt="xs">{profile.itemCount} parts</Text>
+        <Text c="dimmed" size="xs" mt={4}>{profile.itemCount} parts</Text>
       </Box>
-      <Button variant="light" disabled={busy} onClick={() => onStart(profile)}>
-        Start {profile.title}
+      <Button variant="subtle" rightSection={<IconArrowRight size={16} aria-hidden="true" />}
+        aria-label={`Start ${profile.title}`} disabled={busy} onClick={(event) => onStart(profile, event.currentTarget)}>
+        Start
       </Button>
-    </Paper>
+      {pending && resumeId && (
+        <SavedRunChoice profile={profile} resumeId={resumeId} busy={busy} onCancel={onCancel}
+          onStart={onStartNew} choiceRef={choiceRef} />
+      )}
+    </Box>
   );
 }
 
-function ReviewRow({ profile, busy, onStart }: {
+function ReviewRow({ profile, busy, pending, resumeId, choiceRef, onCancel, onStart, onStartNew }: {
   profile: (typeof EXISTING_PRACTICE_PROFILES)[number];
   busy: boolean;
-  onStart: (profile: PracticeProfile) => void;
+  pending: boolean;
+  resumeId: string | null;
+  choiceRef: RefObject<HTMLDivElement | null>;
+  onCancel: () => void;
+  onStart: (profile: PracticeProfile, trigger: HTMLButtonElement) => void;
+  onStartNew: (profile: PracticeProfile) => void;
 }) {
   const kind: LessonKind = profile.focusId === "reading-basics" ? "Combined" : "Grammar";
-  return <ProfileRow profile={profile} kind={kind} busy={busy} onStart={onStart} />;
+  return <ProfileRow profile={profile} kind={kind} busy={busy} pending={pending} resumeId={resumeId}
+    choiceRef={choiceRef} onCancel={onCancel} onStart={onStart} onStartNew={onStartNew} />;
+}
+
+function LessonsHeader({ resumeId }: { resumeId: string | null }) {
+  return (
+    <Box component="header" className={classes.pageHeader}>
+      <Title order={1}>Learn Danish</Title>
+      <Text c="dimmed" mt="xs" className={classes.intro}>
+        Learn to read and write Danish through short, guided lessons.
+      </Text>
+      {resumeId ? (
+        <Paper withBorder p="md" mt="lg" className={classes.resumePanel}>
+          <Group justify="space-between" align="center" className={classes.resumeLayout}>
+            <Group gap="sm" wrap="nowrap">
+              <IconBookmark size={20} aria-hidden="true" className={classes.resumeIcon} />
+              <Box>
+                <Text fw={650}>Continue where you left off</Text>
+                <Text size="sm" c="dimmed">Your exact practice run is saved, including pending work.</Text>
+              </Box>
+            </Group>
+            <Button component={RouterLink} to={`/practice?session=${encodeURIComponent(resumeId)}`}>
+              Resume saved practice
+            </Button>
+          </Group>
+        </Paper>
+      ) : (
+        <Button mt="md" component={RouterLink} to="/#lesson-module-one-singular"
+          rightSection={<IconArrowRight size={16} aria-hidden="true" />}>
+          Go to lesson 1
+        </Button>
+      )}
+    </Box>
+  );
+}
+
+function CourseOutline() {
+  return (
+    <Box component="aside" className={classes.outlineColumn}>
+      <Paper component="nav" aria-label="Course outline" withBorder p="sm" className={classes.courseOutline}>
+        <Text fw={650} size="sm" mb={4}>On this page</Text>
+        <Box component="ul" className={classes.outlineList}>
+          <li><RouterLink to="/#course-first-steps">First steps <span>15</span></RouterLink></li>
+          <li><RouterLink to="/#course-work-and-study">Work and study <span>5</span></RouterLink></li>
+          <li><RouterLink to="/#course-food-and-shopping">Food and shopping <span>6</span></RouterLink></li>
+          <li><RouterLink to="/#course-places-and-journeys">Places and journeys <span>6</span></RouterLink></li>
+          <li><RouterLink to="/#review">Review <span>3</span></RouterLink></li>
+        </Box>
+      </Paper>
+    </Box>
+  );
 }
 
 export default function Lessons() {
@@ -102,16 +193,22 @@ export default function Lessons() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const errorRef = useRef<HTMLDivElement>(null);
+  const savedChoiceRef = useRef<HTMLDivElement>(null);
+  const pendingTriggerRef = useRef<HTMLButtonElement>(null);
   const reviewStatusRef = useRef<HTMLDivElement>(null);
   const generationRef = useRef(0);
   useEffect(() => () => { generationRef.current += 1; }, []);
   useEffect(() => { if (reviewContext) reviewStatusRef.current?.focus(); }, [reviewContext]);
   useEffect(() => { if (error) errorRef.current?.focus(); }, [error]);
+  useEffect(() => { if (pending || pendingReview) savedChoiceRef.current?.focus(); }, [pending, pendingReview]);
 
-  const choose = (profile: PracticeProfile) => {
+  const choose = (profile: PracticeProfile, trigger: HTMLButtonElement) => {
     setError("");
     setPendingReview(false);
-    if (resumeId) setPending(profile);
+    if (resumeId) {
+      pendingTriggerRef.current = trigger;
+      setPending(profile);
+    }
     else void start(profile);
   };
   const prepareReview = async () => {
@@ -134,10 +231,13 @@ export default function Lessons() {
       if (generation === generationRef.current) setBusy(false);
     }
   };
-  const chooseReview = () => {
+  const chooseReview = (event: MouseEvent<HTMLButtonElement>) => {
     setError("");
     setPending(null);
-    if (resumeId) setPendingReview(true);
+    if (resumeId) {
+      pendingTriggerRef.current = event.currentTarget;
+      setPendingReview(true);
+    }
     else void startReview();
   };
   const startReview = async () => {
@@ -201,146 +301,148 @@ export default function Lessons() {
     }
   };
 
+  const cancelSavedChoice = () => {
+    setPending(null);
+    setPendingReview(false);
+    queueMicrotask(() => pendingTriggerRef.current?.focus());
+  };
+  const rowProps = (profile: PracticeProfile) => ({
+    busy,
+    pending: pending?.focusId === profile.focusId,
+    resumeId,
+    choiceRef: savedChoiceRef,
+    onCancel: cancelSavedChoice,
+    onStart: choose,
+    onStartNew: start,
+  });
+
   return (
-    <Stack gap="xl" maw={960} className={`${classes.playground} ${classes.lessons}`}>
-      <Box className={classes.lessonsIntro}>
-        <Group gap="xs" mb="xs"><IconBook2 size={22} aria-hidden="true" /><Text fw={650}>Reading and writing</Text></Group>
-        <Title order={1}>Learn Danish</Title>
-        <Text c="dimmed" mt="xs" maw={660}>
-          Explore focused grammar lessons and a vocabulary unit for everyday situations. Each session begins with teaching, so you can start where you need today.
-        </Text>
-      </Box>
-
-      {resumeId && (
-        <Paper withBorder p="md" className={classes.resumePanel}>
-          <Group justify="space-between" align="center">
-            <Group gap="sm"><IconBookmark size={20} aria-hidden="true" /><Box><Text fw={650}>A practice run is saved</Text><Text size="sm" c="dimmed">Continue the exact saved run, including any pending work.</Text></Box></Group>
-            <Button component={RouterLink} to={`/practice?session=${encodeURIComponent(resumeId)}`}>Resume saved practice</Button>
-          </Group>
-        </Paper>
-      )}
-
-      {pending && (
-        <Alert color="orange" title="Choose what to do with saved practice">
-          <Text size="sm">Resume the saved run, or start {pending.title} as a separate new run. The saved run will remain available.</Text>
-          <Group mt="sm">
-            <Button component={RouterLink} to={`/practice?session=${encodeURIComponent(resumeId!)}`}>Resume saved practice</Button>
-            <Button variant="light" loading={busy} onClick={() => void start(pending)}>Start new practice</Button>
-            <Button variant="default" disabled={busy} onClick={() => setPending(null)}>Cancel</Button>
-          </Group>
-        </Alert>
-      )}
-
-      {pendingReview && (
-        <Alert color="orange" title="Choose what to do with saved practice">
-          <Text size="sm">Resume the saved run, or start the prepared mixed review as a separate new run. The saved run will remain available.</Text>
-          <Group mt="sm">
-            <Button component={RouterLink} to={`/practice?session=${encodeURIComponent(resumeId!)}`}>Resume saved practice</Button>
-            <Button variant="light" loading={busy} onClick={() => void startReview()}>Start new mixed review</Button>
-            <Button variant="default" disabled={busy} onClick={() => setPendingReview(false)}>Cancel</Button>
-          </Group>
-        </Alert>
-      )}
+    <Stack gap="xl" className={`${themeClasses.playground} ${themeClasses.lessons} ${classes.page}`}>
+      <LessonsHeader resumeId={resumeId} />
 
       {error && <Alert ref={errorRef} tabIndex={-1} icon={<IconAlertCircle size={18} />} color="red" role="alert">{error}</Alert>}
 
-      <Box component="section" aria-labelledby="lesson-list-heading">
-        <Title id="lesson-list-heading" order={2} size="h2" mb="md">Module 1: First steps</Title>
-        <Stack component="ol" className={classes.lessonList} gap="sm">
-          {MODULE_ONE_PROFILES.map((profile, index) => (
-            <ProfileRow key={profileKey(profile)} profile={profile} number={index + 1}
-              kind={LESSON_KINDS[profile.focusId] ?? "Combined"} busy={busy} onStart={choose} />
-          ))}
-        </Stack>
-      </Box>
+      <Box className={classes.courseLayout}>
+        <CourseOutline />
 
-      <Box component="section" aria-labelledby="vocabulary-p1-heading">
-        <Title id="vocabulary-p1-heading" order={2} size="h2">A day of work and study</Title>
-        <Text c="dimmed" mt="xs" mb="md" maw={700}>
-          Learn words in small batches, then match meanings, read short routines and build supplied statements.
-        </Text>
-        <Stack component="ol" className={classes.lessonList} gap="sm">
-          {VOCABULARY_P1_PROFILES.map((profile, index) => (
-            <ProfileRow key={profileKey(profile)} profile={profile} number={index + 1}
-              kind="Vocabulary" busy={busy} onStart={choose} />
-          ))}
-        </Stack>
-      </Box>
+        <Stack gap={48} className={classes.courseContent}>
+          <Box component="section" aria-labelledby="course-first-steps">
+            <Box className={classes.sectionHeader}>
+              <Title id="course-first-steps" tabIndex={-1} order={2} size="h2">Module 1: First steps</Title>
+              <Text c="dimmed" size="sm">Core sentence patterns, present forms and everyday building blocks.</Text>
+            </Box>
+            <Stack component="ol" className={classes.lessonList} gap={0}>
+              {MODULE_ONE_PROFILES.map((profile, index) => (
+                <ProfileRow key={profileKey(profile)} profile={profile} number={index + 1}
+                  kind={LESSON_KINDS[profile.focusId] ?? "Combined"} {...rowProps(profile)} />
+              ))}
+            </Stack>
+          </Box>
 
-      <Box component="section" aria-labelledby="vocabulary-p2-heading">
-        <Title id="vocabulary-p2-heading" order={2} size="h2">Food, cafés and shopping</Title>
-        <Text c="dimmed" mt="xs" mb="md" maw={700}>
-          Learn useful food, drink and shopping language through short readings, matching and supplied sentences.
-        </Text>
-        <Stack component="ol" className={classes.lessonList} gap="sm">
-          {VOCABULARY_P2_PROFILES.map((profile, index) => (
-            <ProfileRow key={profileKey(profile)} profile={profile} number={index + 1}
-              kind="Vocabulary" busy={busy} onStart={choose} />
-          ))}
-        </Stack>
-      </Box>
+          <Box component="section" aria-labelledby="course-work-and-study">
+            <Box className={classes.sectionHeader}>
+              <Title id="course-work-and-study" tabIndex={-1} order={2} size="h2">A day of work and study</Title>
+              <Text c="dimmed" size="sm">Words, short routines and supplied statements for a typical day.</Text>
+            </Box>
+            <Stack component="ol" className={classes.lessonList} gap={0}>
+              {VOCABULARY_P1_PROFILES.map((profile, index) => (
+                <ProfileRow key={profileKey(profile)} profile={profile} number={index + 1}
+                  kind="Vocabulary" {...rowProps(profile)} />
+              ))}
+            </Stack>
+          </Box>
 
-      <Box component="section" aria-labelledby="vocabulary-p3-heading">
-        <Title id="vocabulary-p3-heading" order={2} size="h2">Places and journeys</Title>
-        <Text c="dimmed" mt="xs" mb="md" maw={700}>
-          Learn travel, destination and location meanings through labelled readings, matching and supplied sentences.
-        </Text>
-        <Stack component="ol" className={classes.lessonList} gap="sm">
-          {VOCABULARY_P3_PROFILES.map((profile, index) => (
-            <ProfileRow key={profileKey(profile)} profile={profile} number={index + 1}
-              kind="Vocabulary" busy={busy} onStart={choose} />
-          ))}
-        </Stack>
-      </Box>
+          <Box component="section" aria-labelledby="course-food-and-shopping">
+            <Box className={classes.sectionHeader}>
+              <Title id="course-food-and-shopping" tabIndex={-1} order={2} size="h2">Food, cafés and shopping</Title>
+              <Text c="dimmed" size="sm">Food, drink, buying and polite requests in everyday situations.</Text>
+            </Box>
+            <Stack component="ol" className={classes.lessonList} gap={0}>
+              {VOCABULARY_P2_PROFILES.map((profile, index) => (
+                <ProfileRow key={profileKey(profile)} profile={profile} number={index + 1}
+                  kind="Vocabulary" {...rowProps(profile)} />
+              ))}
+            </Stack>
+          </Box>
 
-      <Box component="section" aria-labelledby="review" className={classes.reviewSection}>
-        <Title id="review" tabIndex={-1} order={2} size="h2" className={classes.reviewHeading}>Review</Title>
-        <Text c="dimmed" mt="xs" mb="md" maw={700}>
-          Practise familiar words, sentence order, verb forms and articles in these focused sets.
-        </Text>
-        <Paper component="article" withBorder p="md" mb="sm">
-          <Stack gap="sm">
-            <Box>
-              <Group gap="xs" align="center">
-                <Title order={3} size="h3">Mixed review from your lessons</Title>
-                <Badge color="red" variant="light">Combined</Badge>
-              </Group>
-              <Text c="dimmed" size="sm" mt={4}>
-                Prepare a short mix from material introduced in lessons in this browser’s current development session.
+          <Box component="section" aria-labelledby="course-places-and-journeys">
+            <Box className={classes.sectionHeader}>
+              <Title id="course-places-and-journeys" tabIndex={-1} order={2} size="h2">Places and journeys</Title>
+              <Text c="dimmed" size="sm">Travel, destination and location language for common journeys.</Text>
+            </Box>
+            <Stack component="ol" className={classes.lessonList} gap={0}>
+              {VOCABULARY_P3_PROFILES.map((profile, index) => (
+                <ProfileRow key={profileKey(profile)} profile={profile} number={index + 1}
+                  kind="Vocabulary" {...rowProps(profile)} />
+              ))}
+            </Stack>
+          </Box>
+
+          <Box component="section" aria-labelledby="review" className={classes.reviewSection}>
+            <Box className={classes.sectionHeader}>
+              <Title id="review" tabIndex={-1} order={2} size="h2">Review</Title>
+              <Text c="dimmed" size="sm">
+                Practise familiar words, sentence order, verb forms and articles in focused sets.
               </Text>
             </Box>
-            {!reviewContext && <Box><Button loading={busy} onClick={() => void prepareReview()}>
-              Prepare mixed review
-            </Button></Box>}
-            {reviewContext && reviewContext.itemCount === 0 && (
-              <Stack gap="xs">
-                <Alert ref={reviewStatusRef} tabIndex={-1} color="blue" title="No introduced material yet">
-                  Open and save a lesson’s teaching first. Introduced material from this browser session will then become available here.
-                </Alert>
-                <Box><Button variant="default" disabled={busy} onClick={() => void prepareReview()}>Refresh preparation</Button></Box>
-              </Stack>
-            )}
-            {reviewContext && reviewContext.itemCount > 0 && (
-              <Stack ref={reviewStatusRef} tabIndex={-1} role="status" gap="xs">
-                <Text fw={650}>{reviewContext.itemCount} {reviewContext.itemCount === 1 ? "part" : "parts"} from {reviewContext.sourceLessonCount} {reviewContext.sourceLessonCount === 1 ? "lesson" : "lessons"}</Text>
-                {reviewContext.itemCount < 8 && (
-                  <Text size="sm" c="dimmed">This review is shorter because only {reviewContext.itemCount} eligible {reviewContext.itemCount === 1 ? "item is" : "items are"} available.</Text>
+            <Paper component="article" withBorder p="md" mb="xs" className={classes.mixedReview}>
+              <Stack gap="sm">
+                <Box>
+                  <Group gap="xs" align="center" className={classes.lessonHeading}>
+                    <Title order={3} size="h3">Mixed review from your lessons</Title>
+                    <Badge color="red" variant="light">Combined</Badge>
+                  </Group>
+                  <Text c="dimmed" size="sm" mt={4}>
+                    Prepare a short mix from material introduced in this browser session.
+                  </Text>
+                </Box>
+                {!reviewContext && <Box><Button loading={busy} onClick={() => void prepareReview()}>
+                  Prepare mixed review
+                </Button></Box>}
+                {reviewContext && reviewContext.itemCount === 0 && (
+                  <Stack gap="xs">
+                    <Alert ref={reviewStatusRef} tabIndex={-1} color="blue" title="No introduced material yet">
+                      Open and save a lesson’s teaching first. Introduced material from this browser session will then become available here.
+                    </Alert>
+                    <Box><Button variant="default" disabled={busy} onClick={() => void prepareReview()}>Refresh preparation</Button></Box>
+                  </Stack>
                 )}
-                <Text size="xs" c="dimmed">
-                  Prepared for this browser’s development session until <time dateTime={new Date(reviewContext.sessionExpiresAt).toISOString()}>{new Date(reviewContext.sessionExpiresAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time>. This is not a mastery score or cross-device progress.
-                </Text>
-                <Group>
-                  <Button loading={busy} onClick={chooseReview}>Start mixed review</Button>
-                  <Button variant="default" disabled={busy} onClick={() => void prepareReview()}>Refresh preparation</Button>
-                </Group>
+                {reviewContext && reviewContext.itemCount > 0 && (
+                  <Stack ref={reviewStatusRef} tabIndex={-1} role="status" gap="xs">
+                    <Text fw={650}>{reviewContext.itemCount} {reviewContext.itemCount === 1 ? "activity" : "activities"} ready</Text>
+                    <Text size="sm" c="dimmed">
+                      {reviewContext.sourceLessonCount} eligible {reviewContext.sourceLessonCount === 1 ? "lesson" : "lessons"} contributed to the available pool.
+                    </Text>
+                    {reviewContext.itemCount < 8 && (
+                      <Text size="sm" c="dimmed">This review is shorter because only {reviewContext.itemCount} eligible {reviewContext.itemCount === 1 ? "item is" : "items are"} available.</Text>
+                    )}
+                    <Text size="xs" c="dimmed">
+                      Prepared for this browser session until <time dateTime={new Date(reviewContext.sessionExpiresAt).toISOString()}>{new Date(reviewContext.sessionExpiresAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time>.
+                    </Text>
+                    <Group className={classes.choiceActions}>
+                      <Button loading={busy} onClick={chooseReview}>Start mixed review</Button>
+                      <Button variant="default" disabled={busy} onClick={() => void prepareReview()}>Refresh preparation</Button>
+                    </Group>
+                  </Stack>
+                )}
+                {pendingReview && resumeId && (
+                  <Alert ref={savedChoiceRef} tabIndex={-1} color="orange" title="Choose what to do with saved practice">
+                    <Text size="sm">Resume the saved run, or start this mixed review as a separate run.</Text>
+                    <Group mt="sm" className={classes.choiceActions}>
+                      <Button component={RouterLink} to={`/practice?session=${encodeURIComponent(resumeId)}`}>Resume saved practice</Button>
+                      <Button variant="light" loading={busy} onClick={() => void startReview()}>Start new mixed review</Button>
+                      <Button variant="default" disabled={busy} onClick={cancelSavedChoice}>Cancel</Button>
+                    </Group>
+                  </Alert>
+                )}
               </Stack>
-            )}
-          </Stack>
-        </Paper>
-        <Stack component="ul" className={classes.lessonList} gap="sm">
-          {EXISTING_PRACTICE_PROFILES.map((profile) => (
-            <ReviewRow key={profileKey(profile)} profile={profile} busy={busy} onStart={choose} />
-          ))}
+            </Paper>
+            <Stack component="ul" className={classes.lessonList} gap={0}>
+              {EXISTING_PRACTICE_PROFILES.map((profile) => (
+                <ReviewRow key={profileKey(profile)} profile={profile} {...rowProps(profile)} />
+              ))}
+            </Stack>
+          </Box>
         </Stack>
       </Box>
     </Stack>
