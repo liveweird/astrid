@@ -72,7 +72,13 @@ updates:
       # Node 24 LTS line, pinned in mise.toml and .nvmrc.
       - dependency-name: "node"
         update-types: ["version-update:semver-major"]
+      # PostgreSQL majors require migrating the existing database before changing the image.
+      - dependency-name: "postgres"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: docker-compose
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: "postgres"
+        update-types: ["version-update:semver-major"]

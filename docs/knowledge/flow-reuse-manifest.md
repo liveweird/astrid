@@ -348,3 +348,23 @@ report contains **24 tests, zero failures/errors/skips, 7.905 seconds** at the u
 The full server check and complete Docker-backed repository gate also passed. Exact-source
 Linux CI remains required before release. No peak-memory or production-performance measurement
 is claimed.
+
+## PostgreSQL image maintenance — 11 December 2026
+
+Astrid keeps PostgreSQL on major version 18. Dependabot proposed PostgreSQL 19 separately for
+[Kubernetes](https://github.com/liveweird/astrid/pull/25) and [Compose](https://github.com/liveweird/astrid/pull/38).
+Both image ecosystems now ignore PostgreSQL majors. A future major migration needs a rehearsal
+with an existing cluster, a verified backup and rollback, and one coordinated pin across Compose,
+Kubernetes, and Testcontainers. PostgreSQL requires a dump and reload or `pg_upgrade` between
+majors. [PostgreSQL versioning policy](https://www.postgresql.org/support/versioning/)
+
+The 18.7 maintenance pin was checked against the Docker Official Image registry. An isolated
+18.6 container wrote a probe row, shut down, and handed its volume to 18.7. The replacement
+reported server version 180007 and read the row. The rehearsal used a disposable volume.
+
+## JVM toolchain maintenance — 11 December 2026
+
+The Gradle wrapper moves to 9.9.3 for its security fixes. Kotlin 2.5.0 lists full support through
+Gradle 9.8.1 and permits newer versions with possible limitations. Astrid uses the applied JVM
+plugins and checks the pairing through a cold, strictly verified build with packaging and the full
+test suite, including locale compatibility and Docker-backed PostgreSQL. [Gradle release notes](https://docs.gradle.org/9.9.3/release-notes.html) · [Kotlin compatibility](https://kotlinlang.org/docs/gradle-configure-project.html#apply-the-plugin)

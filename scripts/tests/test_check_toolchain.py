@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -38,12 +39,13 @@ class ToolchainPinTest(unittest.TestCase):
             self.copy_checker_checkout(checkout)
 
             runner = checkout / "scripts/run-browser-tests.sh"
-            runner.write_text(
-                runner.read_text().replace(
-                    "2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f",
-                    "0" * 64,
-                )
+            mutated, replacements = re.subn(
+                r"(mcr\.microsoft\.com/playwright:v[\d.]+-noble@sha256:)[0-9a-f]{64}",
+                lambda match: match[1] + "0" * 64,
+                runner.read_text(),
             )
+            self.assertEqual(replacements, 1)
+            runner.write_text(mutated)
             result = subprocess.run(
                 ["python3", str(checkout / "scripts/check-toolchain.py")],
                 text=True,
