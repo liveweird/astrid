@@ -2,7 +2,21 @@
 
 ## Purpose
 
-This walkthrough helps evaluate the private preview before broader content or media work. Open `http://localhost:8088` for Lessons: fifteen Module 1 sessions with grammar, vocabulary or combined labels, five work/study vocabulary sessions six food/cafés/shopping sessions and six places/journeys sessions. Review includes the three existing practice sets and explicit cumulative mixed preparation. Browsing is passive; an explicit start opens the saved runner, and Resume saved practice returns to the same run. The fifty-one standalone exercise entries are under Developer tools at `http://localhost:8088/playground`. Danish remains a draft awaiting teaching review; this is not a complete beginner course.
+This walkthrough helps evaluate the private preview before broader content or media work. Open `http://localhost:8088` for Lessons, with fifteen Module 1 sessions, five work-and-study sessions, six food-and-shopping sessions and six places-and-journeys sessions. Review includes three practice sets and cumulative mixed review. Browsing is passive. Starting a lesson opens the saved runner, and **Resume saved practice** returns to the same run. The fifty-one standalone exercise entries are under Developer tools at `http://localhost:8088/playground`. Danish remains a draft awaiting teaching review.
+
+## Beginner trial
+
+Ask an English-speaking beginner to use the local preview in a fresh browser session on a phone or at phone width. Allow up to 15 minutes. Record the version and source shown in the navigation footer. Let the learner navigate and read at their own pace. Record where they pause, scroll back, ask for help or abandon a step.
+
+1. Say “Find the first lesson and start learning.” Observe when the learner moves from the introduction to the activity and whether they return to teaching during an answer.
+2. Ask them to work through the lesson and reload once after checking an answer. If they make a mistake naturally, ask what they expect **Try again** and **Continue** to do before they choose.
+3. If they finish, ask what the result tells them and what they would do next. Observe whether their choice to repeat, continue or go back to Lessons leads where they expected.
+
+Ask “What did you think the activity wanted you to do?”, “What would you do next?” and “Which part, if any, felt unclear or too long?” Note the lesson, part, visible text, approximate elapsed time and the learner’s own words. Record any help given. If time runs out, note the last completed step.
+
+If a follow-up visit is available, ask the learner to start **Verbs and articles together** from **Review**, then decide what to revisit from the result. The [guided practice walkthrough](#try-guided-practice) describes the two-gap activity and [targeted review](#try-targeted-follow-up-practice).
+
+BL-035 uses this trial to learn how beginners navigate and interpret instructions, pacing and feedback. Specialist review of Danish wording, teaching order and accepted answers belongs to [BL-022](pilot-teaching-review.md).
 
 ## Try the first twenty-one standalone entries
 
@@ -75,8 +89,8 @@ A known correction may continue. Opening a lesson/hint must preserve an unfinish
 Refresh an answered item and compare the saved response. On completion, compare selection
 and written-recall cards, first/latest answers and earlier teaching exposure.
 
-Use **Repeat this session** or the suggested **Next** to open the chooser; cancelling should
-retain the completed run. These sessions offer no target-selection review. Completion is
+Use **Repeat this session** to open the chooser with the lesson selected, or use the suggested **Next**
+to confirm the named successor. Cancelling either returns to the completed run. These sessions offer no target-selection review. Completion is
 practice evidence after teaching, not independent mastery. The [activation contract](module-one-activation.md)
 records the first three profiles; the [S04 contract](inanimate-reference-activation.md) defines supplied
 `en bog`/`et brev` gender and separate referential `det`. S04 introduces both forms before two

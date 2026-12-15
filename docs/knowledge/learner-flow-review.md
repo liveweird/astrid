@@ -114,3 +114,30 @@ The user selected both fixes from the first-lesson walkthrough. **Next** opens a
 For a known subject-reference mismatch in selection or recall, guided practice labels the saved word as **Your answer** and the server’s correction as **Expected answer**. **Try again** is the primary action, and **Continue** keeps the saved result. The learner trial and specialist review remain open under BL-035 and BL-022.
 
 Chromium and WebKit verified the corrected first-lesson journey with a fresh owner. After reload, feedback still labels `du` and `jeg`. The completed summary counts six activities, seven answers and one retry. The successor heading and both actions are in view at 390 × 844 and at 320 CSS px with 200% text. Axe passed on the feedback and confirmation. Cancel preserves the summary, and one confirmed start opens the groups lesson and recovers its required introduction after reload.
+
+## BL-035 follow-up — 16 December 2026
+
+The user selected further learner-flow review after deploying [v0.26.2](https://github.com/liveweird/astrid/releases/tag/v0.26.2). This software review used the tagged `b6fffc2` app image, PostgreSQL 18.6 and fresh owners in an isolated stack. The [beginner trial](pilot-review-guide.md#beginner-trial) is ready to run with a learner. Their interpretation of the instructions and experienced pacing still need observation.
+
+### Teaching and practice coverage
+
+At 390 × 844 in Chromium, all 32 lessons opened from the directory and withheld assessment until teaching was saved. The directory offered 133 activities across those lessons. After teaching opened, the first activity heading started below the screen in 22 lessons. **Go to activity** brought the heading into view below the header and focused it in all 32. The shortest introduction had five cards in **Saying what someone has**. **A change and the pharmacy** had 25 cards, 169 words in their bodies and four activities. These figures describe the screens. Use the trial to observe how much teaching a beginner reads, skips or revisits.
+
+All 51 standalone formats generated at seed 47, index 0 and returned saved feedback to a sample response in Chromium at 390 × 844 and WebKit at 320 × 844 with 200% text. The sweep used ordinary choices, typed input, tiles and partial matching or gap responses. It covered the response controls and feedback surfaces for that sample. All 98 supplementary browser scenarios for guided gaps, targeted and cumulative review, verb practice, and the vocabulary library passed. A further 66 scenarios passed for food and shopping and places and journeys, including all twelve lessons and their authored activities.
+
+### Reproduced on a phone
+
+Both browsers showed the following at 390 × 844 after completing the first lesson or cancelling from its first activity.
+
+| Action | Observed behavior | Proposed correction |
+| --- | --- | --- |
+| Choose **Repeat this session** | The selected radio was entirely behind the 56 px header. **Start practice** and **Cancel** both started at y = 3,665 CSS px. In comparison, the compact **Next** actions started at y = 152 CSS px. | Confirm the lesson being repeated on a compact screen. Keep the selected option and actions visible when a learner deliberately opens the full chooser. |
+| Select a word, open **Start new practice**, then cancel | The draft choice and run survived. Focus went to the document body in Chromium and the page's main region in WebKit. | Return keyboard focus to **Start new practice** or the active feedback, as appropriate to the saved screen. |
+| Return to Lessons after completing lesson 1, then start lesson 2 | The directory describes the saved run with “including pending work” and prompts for a resume-or-start decision. **Resume saved practice** opens the completed summary. | Distinguish a saved result from work in progress when the browser has confirmed completion. |
+| Open the required introduction, finish the lesson without optional help, then open both **Answer details** disclosures | The activity says “No item lesson or hint opened” and separately mentions the introduction. The two result rows say four and two first answers “used support.” The model counts required teaching as support. | Explain the role of required teaching and optional item help consistently across feedback and results. |
+
+Prioritize Repeat and Cancel focus for the next software correction. In the beginner trial, watch whether the learner can resume the right screen and explain what the results say about their answers. BL-035 remains open for that feedback. BL-022 covers the separate specialist review.
+
+### Playground matching feedback
+
+In **Match English and Danish words** (E014, seed 47, index 0), make one match and choose **Check matches**. Feedback receives focus, but its title is above the viewport in both browsers at 390 × 844 and at 320 × 844 with 200% text. At enlarged sizes, the screen shows a later part of the match feedback without its heading. Focus and scroll to the start of the feedback so its title and first explanation are visible below the fixed header.
