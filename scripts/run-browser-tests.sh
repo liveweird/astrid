@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 readonly PLAYWRIGHT_IMAGE="mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5"
-readonly REQUIRED_NODE_VERSION="24.22.3"
+readonly REQUIRED_NODE_VERSION="24.24.0"
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 e2e_root="$repo_root/e2e"

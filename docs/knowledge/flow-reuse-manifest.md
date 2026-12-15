@@ -368,3 +368,21 @@ The Gradle wrapper moves to 9.9.3 for its security fixes. Kotlin 2.5.0 lists ful
 Gradle 9.8.1 and permits newer versions with possible limitations. Astrid uses the applied JVM
 plugins and checks the pairing through a cold, strictly verified build with packaging and the full
 test suite, including locale compatibility and Docker-backed PostgreSQL. [Gradle release notes](https://docs.gradle.org/9.9.3/release-notes.html) · [Kotlin compatibility](https://kotlinlang.org/docs/gradle-configure-project.html#apply-the-plugin)
+
+## Runtime and dependency maintenance — 15 December 2026
+
+Node 24.24.0 is a Node 24 LTS security release. Use the same version in mise, setup-node,
+the digest-pinned Alpine web builder, and the executable mounted into the Playwright runner.
+The official `24.24.0-alpine` image uses Alpine 3.25. [Node release notes](https://nodejs.org/en/blog/release/v24.24.0) · [Dependabot proposal](https://github.com/liveweird/astrid/pull/52)
+
+Reactor BOM 2026.0.0 aligns Reactor Core 3.9.0, Reactor Pool 1.3.0 and Reactor Netty 1.4.0.
+Reactor Netty declares Netty 4.2.20.Final and Astrid's separate BOM selects 4.2.22.Final.
+Verify this combination through the PostgreSQL-backed server suite, with locks and SHA-256
+metadata generated from an empty Gradle cache and checked from a second empty cache.
+[Reactor release notes](https://github.com/reactor/reactor/releases/tag/2026.0.0) · [Reactor Netty metadata](https://repo.maven.apache.org/maven2/io/projectreactor/netty/reactor-netty-core/1.4.0/reactor-netty-core-1.4.0.pom) · [Dependabot proposal](https://github.com/liveweird/astrid/pull/53)
+
+### Observed delivery
+
+All seven new checksums match Maven Central. The lockfile changes cover the four Reactor
+coordinates. The generation build passed 495 engine tests, their 495 locale replays, and 340
+server tests, including the PostgreSQL store, repository, and lifecycle suites.
