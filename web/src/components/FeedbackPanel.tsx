@@ -1,10 +1,11 @@
-import { Alert, Badge, Group, Paper, Stack, Text, ThemeIcon } from "@mantine/core";
+import { Alert, Badge, Box, Group, Paper, Stack, Text, ThemeIcon } from "@mantine/core";
 import { IconAlertTriangle, IconCircleCheck } from "@tabler/icons-react";
 import type { Ref } from "react";
 import type {
   Attempt, Exercise, GapPromptData, GapResult, MatchingColumns, MatchingPairResult,
 } from "../api/models";
 import classes from "../theme.module.css";
+import { knownWrongWordEvidence } from "./knownWrongWordEvidence";
 
 function targetLabel(value: string) {
   if (value === "met") return "Target met";
@@ -204,11 +205,12 @@ function FeedbackBadges({ attempt, tileResponse, matchingCount, packetMatching }
   );
 }
 
-export default function FeedbackPanel({ attempt, exercise, focusRef, supportDescription, tileResponse = false }: {
+export default function FeedbackPanel({ attempt, exercise, focusRef, supportDescription, submittedAnswer, tileResponse = false }: {
   attempt: Attempt;
   exercise?: Exercise;
   focusRef?: Ref<HTMLDivElement>;
   supportDescription?: string;
+  submittedAnswer?: string;
   tileResponse?: boolean;
 }) {
   const scope = attempt.linguisticScope;
@@ -235,6 +237,7 @@ export default function FeedbackPanel({ attempt, exercise, focusRef, supportDesc
   const matchingCount = matchingDetails?.columns.left.length ?? 4;
   const packetMatching = matching && ["E033", "E042"].includes(exercise?.formatId ?? "");
   const gapDetails = gapEvidence(attempt, exercise);
+  const wordEvidence = knownWrongWordEvidence(attempt, exercise, submittedAnswer);
   return (
     <Alert
       ref={focusRef}
@@ -255,9 +258,24 @@ export default function FeedbackPanel({ attempt, exercise, focusRef, supportDesc
         <FeedbackBadges attempt={attempt} tileResponse={tileResponse}
           matchingCount={matchingCount} packetMatching={packetMatching} />
         <Text>{attempt.feedback}</Text>
+        {wordEvidence && (
+          <>
+            <Group gap="lg" align="start">
+              <Box>
+                <Text size="xs" c="dimmed" fw={650}>Your answer</Text>
+                <Text lang="da" fw={650}>{wordEvidence.submitted}</Text>
+              </Box>
+              <Box>
+                <Text size="xs" c="dimmed" fw={650}>Expected answer</Text>
+                <Text lang="da" fw={650}>{wordEvidence.expected}</Text>
+              </Box>
+            </Group>
+            <Text size="sm">Try again to answer this activity, or continue with this saved result.</Text>
+          </>
+        )}
         {matchingDetails && <MatchingFeedback {...matchingDetails} />}
         {gapDetails && <GapFeedback {...gapDetails} />}
-        {attempt.completedSentence && <Text lang="da" fw={650}>{attempt.completedSentence}</Text>}
+        {attempt.completedSentence && !wordEvidence && <Text lang="da" fw={650}>{attempt.completedSentence}</Text>}
         {showDanishUnknownDisclaimer(attempt) && (
           <Text size="sm">This answer is outside the pilot’s licensed patterns. It is not a general judgment about Danish.</Text>
         )}

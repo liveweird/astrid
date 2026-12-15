@@ -2,6 +2,7 @@ import { Badge, Box, Button, Group, Paper, Stack, Text, Title } from "@mantine/c
 import type { Attempt, GapSelection, MatchingPair, PracticeSession } from "../../api/models";
 import ExercisePrompt from "../../components/ExercisePrompt";
 import FeedbackPanel from "../../components/FeedbackPanel";
+import { knownWrongWordEvidence } from "../../components/knownWrongWordEvidence";
 import classes from "../../theme.module.css";
 import { AttemptContextNote, PracticeHint } from "./PracticeMessages";
 import SupportSections, { type PracticeSupportKind } from "./SupportSections";
@@ -95,6 +96,7 @@ export default function ActivePractice({ session, blocked, busy, text, order, ga
   if (!exercise || !item) return null;
   const kind = practiceAnswerKind(exercise);
   const answerReady = isAnswerReady(exercise, text, order, gapSelections, matchingPairs);
+  const retryRecommended = attempt ? Boolean(knownWrongWordEvidence(attempt, exercise, text)) : false;
   const introductionRequired = session.introductionRequired && !session.introductionOpened;
   if (introductionRequired) {
     return <SupportSections
@@ -136,6 +138,7 @@ export default function ActivePractice({ session, blocked, busy, text, order, ga
             attempt={attempt}
             exercise={exercise}
             focusRef={feedbackRef}
+            submittedAnswer={text}
             supportDescription={itemSupportDescription(attempt)}
             tileResponse={kind === "order"}
           />}
@@ -148,9 +151,9 @@ export default function ActivePractice({ session, blocked, busy, text, order, ga
               onClick={() => onSupport("hint", item.position)}
             >Show hint</Button>
             <Group className={classes.exercisePrimaryActions}>
-              {attempt && <Button variant="default" disabled={blocked} onClick={onRetry}>Try again</Button>}
+              {attempt && <Button variant={retryRecommended ? "filled" : "default"} disabled={blocked} onClick={onRetry}>Try again</Button>}
               {attempt
-                ? <Button loading={busy} disabled={blocked || item.canAdvance === false} onClick={onAdvance}>Continue</Button>
+                ? <Button variant={retryRecommended ? "default" : "filled"} loading={busy} disabled={blocked || item.canAdvance === false} onClick={onAdvance}>Continue</Button>
                 : <Button loading={busy} disabled={!answerReady || blocked} onClick={onSubmit}>
                     {kind === "matching" ? "Check matches" : kind === "gaps" ? "Check gaps" : "Check answer"}
                   </Button>}

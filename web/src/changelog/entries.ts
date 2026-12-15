@@ -10,6 +10,14 @@ export interface ChangelogEntry {
 // application does not fetch or reconstruct release notes at runtime.
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.26.2",
+    date: "2026-12-15",
+    body: `**Move from one lesson to the next more easily.**
+
+- Confirm the next lesson from one screen. Its title and the Start practice and Cancel buttons stay together on a phone.
+- In the beginner subject-word activities, see the answer you gave and the expected word side by side. Try again or continue with the result you saved.`,
+  },
+  {
     version: "0.26.1",
     date: "2026-11-29",
     body: `**Read your practice results at a glance.**

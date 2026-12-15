@@ -28,9 +28,9 @@
    - *Expected*: isolated infinitives are acceptable Danish but miss the present-form target; the spare task leaves `drikke`, and reviewed
      fronting preserves meaning/Danish acceptability while missing the explicit subject-first target.
      Whole-bank answers use each occurrence once.
-5. Complete each run, inspect its summary, reload, then open Next or Repeat and cancel the chooser.
-   - *Expected*: every item is attempted/completed, summary rows group repeated reading roles/order scopes while keeping each matching meaning separate, remain saved after refresh, and the
-     suggested destination is checked without auto-starting it, and cancel returns to the preserved run.
+5. Complete each run, inspect its summary, reload, then open Next or Repeat and cancel.
+   - *Expected*: every item is attempted/completed. Summary rows group repeated reading roles and order scopes while keeping each matching meaning separate and survive reload.
+   - *Expected*: Next focuses the successor title on its confirmation screen. Repeat focuses the selected radio in the full chooser. Cancel returns to the preserved run.
    - *Expected*: the Coffee and water summary gives choosing and writing the present verb form distinct titles and accessible names.
 
 ## Scenario: P1 latest unknown blocks continuation after an eligible typed answer and preserves both saved results

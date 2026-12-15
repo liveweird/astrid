@@ -24,8 +24,8 @@ profile pinned to pair twelve, and a four-item bare-infinitive profile pinned to
 Three separate two-item contextual modal profiles pin pair fourteen. A four-item final-circumstance
 profile pins pair fifteen, followed by a four-item neutral-question profile pinned to pair sixteen.
 They require saved teaching before assessment, expose
-server-computed continuation eligibility and keep results by scope and operation. Repeat and continuation
-open the chooser.
+server-computed continuation eligibility and keep results by scope and operation. Next opens a focused
+confirmation for the named lesson. Repeat opens the full chooser with the lesson preselected.
 Five independent **A day of work and study** vocabulary sessions add 4/4/5/5/5 activities.
 Current revision-two plans pin pair eighteen; retained revision-one plans stay on seventeen,
 with complete direct-entry teaching, three/four-pair meaning

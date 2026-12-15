@@ -394,10 +394,14 @@ for (const profile of PROFILES) {
     await page.reload();
     expect((await stateFor(page)).summary).toEqual(state.summary);
 
-    const terminal = profile.focus === "vocabulary-p1-s5" ? "Repeat this session" : `Next: ${PROFILES[PROFILES.indexOf(profile) + 1]!.title}`;
-    await page.getByRole("button", { name: terminal, exact: true }).click();
-    const selected = profile.focus === "vocabulary-p1-s5" ? profile.title : PROFILES[PROFILES.indexOf(profile) + 1]!.title;
-    await expect(page.getByRole("radio", { name: selected, exact: true })).toBeChecked();
+    const successor = PROFILES[PROFILES.indexOf(profile) + 1];
+    if (successor) {
+      await page.getByRole("button", { name: `Next: ${successor.title}`, exact: true }).click();
+      await expect(page.getByRole("heading", { name: successor.title, exact: true })).toBeFocused();
+    } else {
+      await page.getByRole("button", { name: "Repeat this session", exact: true }).click();
+      await expect(page.getByRole("radio", { name: profile.title, exact: true })).toBeChecked();
+    }
     await page.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Practice complete", exact: true })).toBeVisible();
   });

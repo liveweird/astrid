@@ -106,3 +106,11 @@ The summary showed six completed activities, eight saved answers and two retries
 - **Feedback after a known wrong choice.** After `du`, the feedback showed `jeg` without a label above “The introduced word refers to a different stated role.” This leaves the referent of “the introduced word” ambiguous. **Continue** was more prominent than **Try again**. Label the submitted and expected words explicitly, and explain that the learner can retry or proceed once the answer has a known result.
 
 These observations belong to BL-035. The pass covers the first learner journey through the next lesson’s start. Learner trials and Danish teaching review remain open.
+
+## Walkthrough fixes in app 0.26.2
+
+The user selected both fixes from the first-lesson walkthrough. **Next** opens a short confirmation headed by the successor lesson. The title, **Start practice** and **Cancel** sit together. Cancelling restores focus to **Practice complete** on the saved run. Starting uses the existing profile validation, creation outbox and recovery path. **Start new practice** opens the full chooser, and **Repeat this session** preselects the current lesson there.
+
+For a known subject-reference mismatch in selection or recall, guided practice labels the saved word as **Your answer** and the server’s correction as **Expected answer**. **Try again** is the primary action, and **Continue** keeps the saved result. The learner trial and specialist review remain open under BL-035 and BL-022.
+
+Chromium and WebKit verified the corrected first-lesson journey with a fresh owner. After reload, feedback still labels `du` and `jeg`. The completed summary counts six activities, seven answers and one retry. The successor heading and both actions are in view at 390 × 844 and at 320 CSS px with 200% text. Axe passed on the feedback and confirmation. Cancel preserves the summary, and one confirmed start opens the groups lesson and recovers its required introduction after reload.

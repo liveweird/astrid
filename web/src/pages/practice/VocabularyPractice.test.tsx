@@ -265,7 +265,7 @@ it("renders P1 lexical and reading meaning summaries and opens next or repeat ch
   expect(screen.getByRole("article", { name: "The thing named in the text" })).toHaveTextContent("Reading comprehension");
   expect(screen.getAllByText(/1 meaning met/)).toHaveLength(6);
   await user.click(screen.getByRole("button", { name: "Next: Reading and writing" }));
-  expect(screen.getByRole("radio", { name: "Reading and writing" })).toBeChecked();
+  expect(screen.getByRole("heading", { name: "Reading and writing" })).toHaveFocus();
   await user.click(screen.getByRole("button", { name: "Cancel" }));
   expect(await screen.findByRole("heading", { name: "Practice complete" })).toHaveFocus();
   expect(creations).toBe(0);

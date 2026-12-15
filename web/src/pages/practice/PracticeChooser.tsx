@@ -29,11 +29,12 @@ function ProfileChoices({ profiles, busy, selected, selectedRef }: {
   ));
 }
 
-export default function PracticeChooser({ selected, busy, canCancel, message, onSelect, onStart, onCancel }: {
+export default function PracticeChooser({ selected, busy, canCancel, message, nextProfileTitle, onSelect, onStart, onCancel }: {
   selected: string | null;
   busy: boolean;
   canCancel: boolean;
   message: string;
+  nextProfileTitle?: string;
   onSelect: (key: string) => void;
   onStart: () => void;
   onCancel: () => void;
@@ -44,15 +45,20 @@ export default function PracticeChooser({ selected, busy, canCancel, message, on
     const target = selectedRef.current ?? headingRef.current;
     target?.focus({ preventScroll: true });
     target?.scrollIntoView({ block: "start", inline: "nearest" });
-  }, [selected]);
+  }, [nextProfileTitle, selected]);
   return (
     <Stack maw={920} mx="auto" gap="lg" className={`${classes.playground} ${classes.practice}`}>
       <Box>
-        <Title ref={headingRef} tabIndex={-1} order={1} className={classes.practiceTitle}>Choose your practice</Title>
-        <Text c="dimmed" mt="xs">Choose one focus for this run. You can start another without removing saved practice.</Text>
+        {nextProfileTitle && <Text size="sm" c="dimmed" fw={650}>Next lesson</Text>}
+        <Title ref={headingRef} tabIndex={-1} order={1} className={classes.practiceTitle} mt={nextProfileTitle ? 4 : undefined}>
+          {nextProfileTitle ?? "Choose your practice"}
+        </Title>
+        {!nextProfileTitle && (
+          <Text c="dimmed" mt="xs">Choose one focus for this run. You can start another without removing saved practice.</Text>
+        )}
       </Box>
       {message && <Alert icon={<IconAlertCircle size={18} />} color="red" role="alert">{message}</Alert>}
-      <Radio.Group value={selected} onChange={onSelect} aria-label="Practice focus">
+      {!nextProfileTitle && <Radio.Group value={selected} onChange={onSelect} aria-label="Practice focus">
         <Stack gap="sm">
           <Title order={2} size="h3">Module 1: First steps</Title>
           <ProfileChoices profiles={MODULE_ONE_PROFILES} busy={busy} selected={selected} selectedRef={selectedRef} />
@@ -65,7 +71,7 @@ export default function PracticeChooser({ selected, busy, canCancel, message, on
           <Title order={2} size="h3" mt="md">More practice</Title>
           <ProfileChoices profiles={EXISTING_PRACTICE_PROFILES} busy={busy} selected={selected} selectedRef={selectedRef} />
         </Stack>
-      </Radio.Group>
+      </Radio.Group>}
       <Group>
         <Button disabled={!selected || busy} loading={busy} onClick={onStart}>Start practice</Button>
         {canCancel && <Button variant="default" disabled={busy} onClick={onCancel}>Cancel</Button>}

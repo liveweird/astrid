@@ -4,6 +4,18 @@
 - **Actors**: an anonymous beginner and a same-owner API client
 - **Owns**: a fresh development session and its exercises, attempts, practice runs and browser storage per scenario
 
+## Scenario: a learner can retry a wrong choice and start the next lesson on a phone
+
+1. Start lesson 1 from Lessons at 390 × 844, open its introduction and go to the first activity.
+2. Choose `du` for the speaker and reload the saved feedback.
+   - Expected: “Your answer” and “Expected answer” identify the Danish words `du` and `jeg`. Both have Danish language tags. Feedback regains focus and continuation is available. The feedback passes Axe.
+3. Retry with `jeg` and finish the six activities.
+   - Expected: the summary counts six completed activities, seven answers and one retry.
+4. Open Next. Inspect and cancel the confirmation.
+   - Expected: the title of the groups lesson receives focus below the header. It and both actions stay in view at phone width and at 320 px with 200% text. The page passes Axe and no new session is created. Cancel returns focus to the same summary.
+5. Open Next again, confirm and reload.
+   - Expected: exactly one new run starts for the groups lesson. It returns to its required introduction after reload.
+
 ## Scenario: first steps teach before assessment and retain scoped outcomes for ${profile.focus}
 
 1. Choose each of the four first-step profiles directly, with no previous-course assumption.
@@ -15,8 +27,8 @@
    - Expected: the S04 cue and all Danish answer controls carry Danish language tags; correct saved answers include the introduction exposure, selection and recall remain distinct, and the profile's exact item budget is preserved.
 4. Reload the completed run.
    - Expected: summary outcomes remain exact; no unsupported targeted-review controls appear.
-5. Open repeat and the next-session chooser, including S04 → S05. Cancel each.
-   - Expected: the appropriate profile is selected without a new creation request, and the completed source run is retained.
+5. Open the repeat chooser and the next-lesson confirmation, including S04 → S05. Cancel each.
+   - Expected: Repeat focuses the selected radio. Next focuses the successor title. Both keep the completed source run without a new creation request.
 
 ## Scenario: first steps reflow teaching and scoped summaries for ${profile.focus} in ${theme} at ${viewport.width}
 
@@ -30,8 +42,8 @@
    - Expected: the six named infinitive and present forms are exposed as Danish teaching before assessment.
 2. Complete the three supplied-choice and three typed-form activities from their literal sentence frames.
    - Expected: every answer is graded as the named present form and the summary retains separate three-item selection and recall rows.
-3. Open the next-session chooser.
-   - Expected: Building subject-first statements is preselected and the completed session remains in the URL.
+3. Open the next-lesson confirmation.
+   - Expected: Building subject-first statements receives focus and the completed session remains in the URL.
 
 ## Scenario: subject-first assembly checks constituents and partial word tiles with saved order recovery
 
@@ -104,7 +116,7 @@
    - Expected: the Danish statement is marked Danish and all three related meaning choices are marked English. The wrong supplied choice may continue under the modal-round policy, while the retry records the correct contextual meaning.
 4. In the supplied construction, place `vi vil læse avis en`.
    - Expected: subject, finite modal and nonfinite verb order meet G005 while the complete requested order constraint is unmet and the Danish is unknown. The policy permits continuation. Clear the retained word tiles and retry with `vi vil læse en avis`.
-5. Inspect the two primary summary rows, open **Understanding a requirement**, cancel the chooser, reload and inspect the same summary.
+5. Inspect the two primary summary rows, open **Understanding a requirement**, cancel the confirmation, reload and inspect the same summary.
    - Expected: contextual **Meaning selection** and supplied-modal order stay separate, first/latest evidence and four-answer/two-retry totals survive, and the next round is explicitly selected without starting it.
 
 ### Obligation round
@@ -219,7 +231,7 @@
 3. Retry with unsupported `dem`, inspect the saved response, then reload.
    - Expected: the latest unknown blocks continuation despite the eligible history, discloses no correction, its exact stored response is unchanged after reload, and its narrow enlarged feedback state passes Axe and reflow checks.
 4. Retry with `det er`, finish all four cards and inspect the two scoped summary rows.
-   - Expected: the one-word shape issue permits continuation without prefix grading; its narrow enlarged feedback passes Axe and reflow checks; selection and recall retain separate two-item first/latest outcomes. S05 can be opened through the explicit next-session chooser.
+   - Expected: the one-word shape issue permits continuation without prefix grading; its narrow enlarged feedback passes Axe and reflow checks; selection and recall retain separate two-item first/latest outcomes. Next opens the confirmation for S05.
 
 ## Scenario: first steps confirm required teaching only after ${committed ? "committed" : "uncommitted"} support replay
 

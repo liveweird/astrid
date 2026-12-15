@@ -89,7 +89,7 @@ export default function Practice() {
   const [pendingEntry, setPendingEntry] = useState<PracticeOutboxEntry | null>(null);
   const [error, setError] = useState("");
   const [recoveryUnavailable, setRecoveryUnavailable] = useState(false), [selectedTargets, setSelectedTargets] = useState<Set<string>>(() => new Set());
-  const [chooserOpen, setChooserOpen] = useState(false), [selectedProfile, setSelectedProfile] = useState<string | null>(null);
+  const [chooserOpen, setChooserOpen] = useState<false | "all" | "next">(false), [selectedProfile, setSelectedProfile] = useState<string | null>(null);
   const { errorRef, feedbackRef, gapFocusRef, matchingFocusRef, hintRef, introductionContentRef, introductionControlRef, itemHeadingRef,
     lessonContentRef, requestFocus, summaryHeadingRef } = usePracticeFocusQueue(error);
   const generationRef = useRef(0), chooserReturnErrorRef = useRef(""); useEffect(() => () => { generationRef.current += 1; }, []);
@@ -108,7 +108,7 @@ export default function Practice() {
     setRun, setText, setUncertain, requestFocus,
     showFreshChooser: (_catalog, message = "") => {
       setSelectedProfile(null);
-      setChooserOpen(true);
+      setChooserOpen("all");
       setError(message);
     },
   });
@@ -149,12 +149,11 @@ export default function Practice() {
     }
   };
 
-  const openPracticeChooser = (preselected: string | null = null) => {
+  const openPracticeChooser = (preselected: string | null = null, mode: "all" | "next" = "all") => {
     const generation = generationRef.current + 1;
     generationRef.current = generation;
     chooserReturnErrorRef.current = error;
-    setChooserOpen(true);
-    setSelectedProfile(preselected);
+    setChooserOpen(mode); setSelectedProfile(preselected);
     setError("");
     if (!run) return;
     void loadPracticeProfiles().then((catalog) => {
@@ -254,6 +253,7 @@ export default function Practice() {
     busy={busy}
     canCancel={Boolean(run)}
     message={error}
+    nextProfileTitle={chooserOpen === "next" && session ? nextTaughtProfile(session)?.title : undefined}
     onSelect={setSelectedProfile}
     onStart={() => void startNewPractice()}
     onCancel={cancelPracticeChooser}
@@ -317,7 +317,7 @@ export default function Practice() {
           else if (key) openPracticeChooser(key);
         }}
         nextProfile={nextProfile && nextProfileKey
-          ? { title: nextProfile.title, onChoose: () => openPracticeChooser(nextProfileKey) }
+          ? { title: nextProfile.title, onChoose: () => openPracticeChooser(nextProfileKey, "next") }
           : undefined}
       /> : <ActivePractice
         session={session} blocked={blocked} busy={busy} text={text} order={order}

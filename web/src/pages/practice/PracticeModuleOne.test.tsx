@@ -9,6 +9,14 @@ import { listOutbox, saveOutboxEntry, saveRunRecovery } from "./practiceRecovery
 
 beforeEach(resetPracticeBrowser);
 
+async function expectNextConfirmation(title: string) {
+  const heading = screen.getByRole("heading", { name: title });
+  expect(screen.getByRole("button", { name: "Start practice" })).toBeVisible();
+  expect(screen.getByRole("button", { name: "Cancel" })).toBeVisible();
+  expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+  await waitFor(() => expect(heading).toHaveFocus());
+}
+
 const subjectExercise = {
   ...state().currentExercise,
   id: "77777777-7777-4777-8777-777777777777",
@@ -247,7 +255,7 @@ it("uses only the server canAdvance projection and preserves the typed retry", a
   expect(await screen.findByRole("button", { name: "Continue" })).toBeEnabled();
 });
 
-it("opens repeat and next choices preselected without creating or discarding a run", async () => {
+it("opens repeat in the chooser and starts the confirmed next lesson without discarding the completed run", async () => {
   saveModuleOneRun();
   const rows = [
     ["Singular subject selection", "selection"], ["Singular subject recall", "recall"],
@@ -284,10 +292,11 @@ it("opens repeat and next choices preselected without creating or discarding a r
   const summary = await screen.findByRole("heading", { name: "Practice complete" });
   await waitFor(() => expect(summary).toHaveFocus());
   await user.click(screen.getByRole("button", { name: "Next: Talking to and about groups" }));
-  const nextChoice = screen.getByRole("radio", { name: "Talking to and about groups" });
-  expect(nextChoice).toBeChecked();
-  await waitFor(() => expect(nextChoice).toHaveFocus());
+  await expectNextConfirmation("Talking to and about groups");
   expect(creations).toBe(0);
+  expect(localStorage.getItem(`astrid.practice.v1.run.${practiceId}`)).not.toBeNull();
+  await user.click(screen.getByRole("button", { name: "Start practice" }));
+  await waitFor(() => expect(creations).toBe(1));
   expect(localStorage.getItem(`astrid.practice.v1.run.${practiceId}`)).not.toBeNull();
 });
 
@@ -311,7 +320,7 @@ it("offers S04 after S03 and preserves the completed S03 run when cancelled", as
   renderWithProviders(<Practice />);
   expect(await screen.findByRole("button", { name: "Repeat this session" })).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Next: Referring to one thing" }));
-  expect(screen.getByRole("radio", { name: "Referring to one thing" })).toBeChecked();
+  await expectNextConfirmation("Referring to one thing");
   await user.click(screen.getByRole("button", { name: "Cancel" }));
   expect(await screen.findByRole("heading", { name: "Practice complete" })).toBeVisible();
   expect(localStorage.getItem(`astrid.practice.v1.run.${practiceId}`)).not.toBeNull();
@@ -376,7 +385,7 @@ it("offers S07 after S06 and S08 after S07", async () => {
   const view = renderWithProviders(<Practice />);
 
   await user.click(await screen.findByRole("button", { name: "Next: Saying what someone has" }));
-  expect(screen.getByRole("radio", { name: "Saying what someone has" })).toBeChecked();
+  await expectNextConfirmation("Saying what someone has");
   await user.click(screen.getByRole("button", { name: "Cancel" }));
   expect(await screen.findByRole("heading", { name: "Practice complete" })).toBeVisible();
 
@@ -390,7 +399,7 @@ it("offers S07 after S06 and S08 after S07", async () => {
   renderWithProviders(<Practice />);
   const next = await screen.findByRole("button", { name: "Next: Words for things you read" });
   await user.click(next);
-  expect(screen.getByRole("radio", { name: "Words for things you read" })).toBeChecked();
+  await expectNextConfirmation("Words for things you read");
 });
 
 it("labels S08 meaning selection and offers S09 next", async () => {
@@ -430,7 +439,7 @@ it("labels S08 meaning selection and offers S09 next", async () => {
   for (const [label] of targets) expect(screen.getByRole("article", { name: label })).toBeVisible();
   expect(screen.queryByText("Written headword recall")).not.toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Next: Names, homes and languages" }));
-  expect(screen.getByRole("radio", { name: "Names, homes and languages" })).toBeChecked();
+  await expectNextConfirmation("Names, homes and languages");
 });
 
 it("offers S10 after the personal-statement session", async () => {
@@ -453,7 +462,7 @@ it("offers S10 after the personal-statement session", async () => {
 
   expect(await screen.findByRole("button", { name: "Next: Using a verb after kan" })).toBeVisible();
   await userEvent.setup().click(screen.getByRole("button", { name: "Next: Using a verb after kan" }));
-  expect(screen.getByRole("radio", { name: "Using a verb after kan" })).toBeChecked();
+  await expectNextConfirmation("Using a verb after kan");
 });
 
 it("offers the first modal-meaning round after S10", async () => {
@@ -476,7 +485,7 @@ it("offers the first modal-meaning round after S10", async () => {
 
   expect(await screen.findByRole("button", { name: "Next: Expressing an intention" })).toBeVisible();
   await userEvent.setup().click(screen.getByRole("button", { name: "Next: Expressing an intention" }));
-  expect(screen.getByRole("radio", { name: "Expressing an intention" })).toBeChecked();
+  await expectNextConfirmation("Expressing an intention");
 });
 
 it.each([
@@ -502,7 +511,7 @@ it.each([
 
   expect(await screen.findByRole("button", { name: `Next: ${nextTitle}` })).toBeVisible();
   await userEvent.setup().click(screen.getByRole("button", { name: `Next: ${nextTitle}` }));
-  expect(screen.getByRole("radio", { name: nextTitle })).toBeChecked();
+  await expectNextConfirmation(nextTitle);
 });
 
 it("offers circumstances after the permission round", async () => {
@@ -525,7 +534,7 @@ it("offers circumstances after the permission round", async () => {
 
   expect(await screen.findByRole("button", { name: "Next: Adding when and where" })).toBeVisible();
   await userEvent.setup().click(screen.getByRole("button", { name: "Next: Adding when and where" }));
-  expect(screen.getByRole("radio", { name: "Adding when and where" })).toBeChecked();
+  await expectNextConfirmation("Adding when and where");
 });
 
 it("offers yes/no questions after circumstances", async () => {
@@ -560,7 +569,7 @@ it("offers yes/no questions after circumstances", async () => {
   expect(await screen.findByRole("button", { name: "Next: Asking yes or no questions" })).toBeVisible();
   expect(screen.getByText("Constituent order", { exact: true })).toBeVisible();
   await userEvent.setup().click(screen.getByRole("button", { name: "Next: Asking yes or no questions" }));
-  expect(screen.getByRole("radio", { name: "Asking yes or no questions" })).toBeChecked();
+  await expectNextConfirmation("Asking yes or no questions");
 });
 
 it("stops the explicit sequence after yes/no questions", async () => {

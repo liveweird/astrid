@@ -295,7 +295,7 @@ test("named present forms teach three verbs and retain selection and recall", as
     expect.objectContaining({ targetScopeId: "named-three-verbs-present", assessmentMode: "recall", plannedItems: 3 }),
   ]));
   await page.getByRole("button", { name: "Next: Building subject-first statements", exact: true }).click();
-  await expect(page.getByRole("radio", { name: "Building subject-first statements", exact: true })).toBeChecked();
+  await expect(page.getByRole("heading", { name: "Building subject-first statements", exact: true })).toBeFocused();
   expect(new URL(page.url()).searchParams.get("session")).toBe(state.id);
 });
 
@@ -329,7 +329,7 @@ test("subject-first assembly checks constituents and partial word tiles with sav
   }
   expect(partialChecked).toBe(true);
   await page.getByRole("button", { name: "Next: Saying what someone has", exact: true }).click();
-  await expect(page.getByRole("radio", { name: "Saying what someone has", exact: true })).toBeChecked();
+  await expect(page.getByRole("heading", { name: "Saying what someone has", exact: true })).toBeFocused();
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Practice complete", exact: true })).toBeVisible();
   expect(state.summary.rows).toEqual(expect.arrayContaining([
@@ -428,7 +428,7 @@ test("possession with har requires teaching and retains literal first and latest
     }),
   ]));
   await page.getByRole("button", { name: "Next: Words for things you read", exact: true }).click();
-  await expect(page.getByRole("radio", { name: "Words for things you read", exact: true })).toBeChecked();
+  await expect(page.getByRole("heading", { name: "Words for things you read", exact: true })).toBeFocused();
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Practice complete", exact: true })).toBeVisible();
   await page.reload();
@@ -521,7 +521,7 @@ test("reading words retain related meaning choices and per-sense results", async
   await expect(page.getByText("Meaning selection", { exact: true })).toHaveCount(4);
   await expect(page.getByText("Written headword recall", { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Next: Names, homes and languages", exact: true }).click();
-  await expect(page.getByRole("radio", { name: "Names, homes and languages", exact: true })).toBeChecked();
+  await expect(page.getByRole("heading", { name: "Names, homes and languages", exact: true })).toBeFocused();
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Practice complete", exact: true })).toBeVisible();
   await page.reload();
@@ -603,7 +603,7 @@ test("personal present forms alternate choice and recall across six literal stat
     }),
   ]));
   await page.getByRole("button", { name: "Next: Using a verb after kan", exact: true }).click();
-  await expect(page.getByRole("radio", { name: "Using a verb after kan", exact: true })).toBeChecked();
+  await expect(page.getByRole("heading", { name: "Using a verb after kan", exact: true })).toBeFocused();
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await page.reload();
   await expect(page.getByRole("heading", { name: "Practice complete", exact: true })).toBeVisible();
@@ -705,7 +705,7 @@ test("ability after kan separates selection and one-word response outcomes", asy
     }),
   ]));
   await page.getByRole("button", { name: "Next: Expressing an intention", exact: true }).click();
-  await expect(page.getByRole("radio", { name: "Expressing an intention", exact: true })).toBeChecked();
+  await expect(page.getByRole("heading", { name: "Expressing an intention", exact: true })).toBeFocused();
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await page.reload();
   await expect(page.getByRole("heading", { name: "Practice complete", exact: true })).toBeVisible();
@@ -813,7 +813,7 @@ for (const round of MODAL_ROUNDS) {
     ]));
     if (round.next) {
       await page.getByRole("button", { name: `Next: ${round.next}`, exact: true }).click();
-      await expect(page.getByRole("radio", { name: round.next, exact: true })).toBeChecked();
+      await expect(page.getByRole("heading", { name: round.next, exact: true })).toBeFocused();
       await page.getByRole("button", { name: "Cancel", exact: true }).click();
     } else {
       await expect(page.getByRole("button", { name: /^Next:/ })).toHaveCount(0);
@@ -948,7 +948,7 @@ test("final circumstances retain clause-core and requested-end evidence", async 
     latestOutcomes: expect.objectContaining({ fullyMet: 4, targetMet: 4 }),
   })]);
   await page.getByRole("button", { name: "Next: Asking yes or no questions", exact: true }).click();
-  await expect(page.getByRole("radio", { name: "Asking yes or no questions", exact: true })).toBeChecked();
+  await expect(page.getByRole("heading", { name: "Asking yes or no questions", exact: true })).toBeFocused();
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await page.reload();
   await expect(page.getByRole("heading", { name: "Practice complete", exact: true })).toBeVisible();
@@ -1202,6 +1202,79 @@ for (const theme of ["light", "dark"] as const) {
   });
 }
 
+test("a learner can retry a wrong choice and start the next lesson on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("link", { name: "Go to lesson 1", exact: true }).click();
+  await page.getByRole("button", { name: "Start Talking about one person", exact: true }).click();
+  let state = await beginCourse(page);
+  await page.getByRole("button", { name: "Go to activity", exact: true }).click();
+  const first = state.currentExercise!;
+  expect(answerFor(first)).toBe("jeg");
+  await submit(page, first, "du");
+
+  const feedback = page.getByRole("status");
+  const retry = page.getByRole("button", { name: "Try again", exact: true });
+  const continueButton = page.getByRole("button", { name: "Continue", exact: true });
+  const verifyWrongChoice = async () => {
+    await expect(feedback.getByText("Your answer", { exact: true })).toBeVisible();
+    await expect(feedback.getByText("du", { exact: true })).toHaveAttribute("lang", "da");
+    await expect(feedback.getByText("Expected answer", { exact: true })).toBeVisible();
+    await expect(feedback.getByText("jeg", { exact: true })).toHaveAttribute("lang", "da");
+    await expect(retry).toHaveAttribute("data-variant", "filled");
+    await expect(continueButton).toHaveAttribute("data-variant", "default");
+    await expect(continueButton).toBeEnabled();
+  };
+  await verifyWrongChoice();
+  await scan(page);
+  await page.reload();
+  await expect(feedback).toBeFocused();
+  await verifyWrongChoice();
+  await retry.click();
+  while (state.state !== "completed") {
+    await submit(page, state.currentExercise!);
+    state = await next(page, await stateFor(page));
+  }
+  expect(state.summary).toMatchObject({ completedItems: 6, attemptCount: 7, retryCount: 1 });
+
+  let creations = 0;
+  page.on("request", (request) => {
+    if (request.method() === "POST" && new URL(request.url()).pathname === "/api/v1/practice-sessions") creations += 1;
+  });
+  const nextLesson = page.getByRole("button", { name: "Next: Talking to and about groups", exact: true });
+  const nextHeading = page.getByRole("heading", { name: "Talking to and about groups", level: 1, exact: true });
+  const start = page.getByRole("button", { name: "Start practice", exact: true });
+  const cancel = page.getByRole("button", { name: "Cancel", exact: true });
+  await nextLesson.click();
+  await expect(nextHeading).toBeFocused();
+  for (const control of [nextHeading, start, cancel]) await expect(control).toBeInViewport({ ratio: 1 });
+  const header = (await page.getByRole("banner").boundingBox())!;
+  expect((await nextHeading.boundingBox())!.y).toBeGreaterThanOrEqual(header.y + header.height);
+  await expect(page.getByRole("radiogroup", { name: "Practice focus" })).toHaveCount(0);
+  await scan(page);
+  await page.setViewportSize({ width: 320, height: 844 });
+  const enlarged = await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+  for (const control of [nextHeading, start, cancel]) await expect(control).toBeInViewport({ ratio: 1 });
+  await scan(page);
+  await enlarged.evaluate((style) => style.parentNode?.removeChild(style));
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(creations).toBe(0);
+  await cancel.click();
+  await expect(page.getByRole("heading", { name: "Practice complete", exact: true })).toBeFocused();
+  expect((await stateFor(page)).id).toBe(state.id);
+
+  await nextLesson.click();
+  await start.click();
+  await expect(page.getByRole("button", { name: "Session introduction", exact: true })).toBeFocused();
+  expect(creations).toBe(1);
+  const successor = await stateFor(page);
+  expect(successor.id).not.toBe(state.id);
+  expect(successor).toMatchObject({ focusId: "module-one-groups", cursor: 0, introductionOpened: false });
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Session introduction", exact: true })).toBeFocused();
+  expect((await stateFor(page)).id).toBe(successor.id);
+});
+
 for (const profile of PROFILES) {
   test(`first steps teach before assessment and retain scoped outcomes for ${profile.focus}`, async ({ page }) => {
     let state = await openCourse(page, profile.title);
@@ -1270,8 +1343,7 @@ for (const profile of PROFILES) {
     const nextTitle = PROFILES[PROFILES.findIndex((candidate) => candidate.focus === profile.focus) + 1]?.title
       ?? "Using present verb forms";
     await page.getByRole("button", { name: `Next: ${nextTitle}`, exact: true }).click();
-    await expect(page.getByRole("radio", { name: nextTitle, exact: true })).toBeFocused();
-    await expect(page.getByRole("radio", { name: nextTitle, exact: true })).toBeChecked();
+    await expect(page.getByRole("heading", { name: nextTitle, exact: true })).toBeFocused();
     expect(unexpectedCreations).toBe(0);
     await page.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Practice complete", exact: true })).toBeVisible();
