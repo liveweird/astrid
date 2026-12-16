@@ -1241,19 +1241,56 @@ test("a learner can retry a wrong choice and start the next lesson on a phone", 
   page.on("request", (request) => {
     if (request.method() === "POST" && new URL(request.url()).pathname === "/api/v1/practice-sessions") creations += 1;
   });
+  const repeatLesson = page.getByRole("button", { name: "Repeat this session", exact: true });
+  const repeatHeading = page.getByRole("heading", { name: "Talking about one person", level: 1, exact: true });
   const nextLesson = page.getByRole("button", { name: "Next: Talking to and about groups", exact: true });
   const nextHeading = page.getByRole("heading", { name: "Talking to and about groups", level: 1, exact: true });
   const start = page.getByRole("button", { name: "Start practice", exact: true });
   const cancel = page.getByRole("button", { name: "Cancel", exact: true });
+
+  await repeatLesson.click();
+  await expect(page.getByText("Repeat lesson", { exact: true })).toBeVisible();
+  await expect(repeatHeading).toBeFocused();
+  for (const control of [repeatHeading, start, cancel]) await expect(control).toBeInViewport({ ratio: 1 });
+  let header = (await page.getByRole("banner").boundingBox())!;
+  expect((await repeatHeading.boundingBox())!.y).toBeGreaterThanOrEqual(header.y + header.height);
+  await expect(page.getByRole("radiogroup", { name: "Practice focus" })).toHaveCount(0);
+  const tab = process.platform === "darwin" && page.context().browser()?.browserType().name() === "webkit" ? "Alt+Tab" : "Tab";
+  await page.keyboard.press(tab);
+  await expect(start).toBeFocused();
+  await page.keyboard.press(tab);
+  await expect(cancel).toBeFocused();
+  await scan(page);
+  expect(creations).toBe(0);
+  await cancel.click();
+  await expect(page.getByRole("heading", { name: "Practice complete", exact: true })).toBeFocused();
+  expect((await stateFor(page)).id).toBe(state.id);
+
+  await page.setViewportSize({ width: 320, height: 844 });
+  let enlarged = await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+  await repeatLesson.click();
+  await expect(page.getByText("Repeat lesson", { exact: true })).toBeVisible();
+  await expect(repeatHeading).toBeFocused();
+  for (const control of [repeatHeading, start, cancel]) await expect(control).toBeInViewport({ ratio: 1 });
+  header = (await page.getByRole("banner").boundingBox())!;
+  expect((await repeatHeading.boundingBox())!.y).toBeGreaterThanOrEqual(header.y + header.height);
+  await scan(page);
+  expect(creations).toBe(0);
+  await cancel.click();
+  await expect(page.getByRole("heading", { name: "Practice complete", exact: true })).toBeFocused();
+  expect((await stateFor(page)).id).toBe(state.id);
+  await enlarged.evaluate((style) => style.parentNode?.removeChild(style));
+  await page.setViewportSize({ width: 390, height: 844 });
+
   await nextLesson.click();
   await expect(nextHeading).toBeFocused();
   for (const control of [nextHeading, start, cancel]) await expect(control).toBeInViewport({ ratio: 1 });
-  const header = (await page.getByRole("banner").boundingBox())!;
+  header = (await page.getByRole("banner").boundingBox())!;
   expect((await nextHeading.boundingBox())!.y).toBeGreaterThanOrEqual(header.y + header.height);
   await expect(page.getByRole("radiogroup", { name: "Practice focus" })).toHaveCount(0);
   await scan(page);
   await page.setViewportSize({ width: 320, height: 844 });
-  const enlarged = await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+  enlarged = await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
   for (const control of [nextHeading, start, cancel]) await expect(control).toBeInViewport({ ratio: 1 });
   await scan(page);
   await enlarged.evaluate((style) => style.parentNode?.removeChild(style));
@@ -1335,11 +1372,12 @@ for (const profile of PROFILES) {
     let unexpectedCreations = 0;
     await page.route("**/api/v1/practice-sessions", async (route) => { unexpectedCreations += 1; await route.continue(); });
     await page.getByRole("button", { name: "Repeat this session", exact: true }).click();
-    await expect(page.getByRole("radio", { name: profile.title, exact: true })).toBeFocused();
-    await expect(page.getByRole("radio", { name: profile.title, exact: true })).toBeChecked();
+    await expect(page.getByText("Repeat lesson", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: profile.title, level: 1, exact: true })).toBeFocused();
+    await expect(page.getByRole("radiogroup", { name: "Practice focus" })).toHaveCount(0);
     expect(unexpectedCreations).toBe(0);
     await page.getByRole("button", { name: "Cancel", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Practice complete", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Practice complete", exact: true })).toBeFocused();
     const nextTitle = PROFILES[PROFILES.findIndex((candidate) => candidate.focus === profile.focus) + 1]?.title
       ?? "Using present verb forms";
     await page.getByRole("button", { name: `Next: ${nextTitle}`, exact: true }).click();

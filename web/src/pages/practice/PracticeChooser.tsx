@@ -29,12 +29,12 @@ function ProfileChoices({ profiles, busy, selected, selectedRef }: {
   ));
 }
 
-export default function PracticeChooser({ selected, busy, canCancel, message, nextProfileTitle, onSelect, onStart, onCancel }: {
+export default function PracticeChooser({ selected, busy, canCancel, message, confirmation, onSelect, onStart, onCancel }: {
   selected: string | null;
   busy: boolean;
   canCancel: boolean;
   message: string;
-  nextProfileTitle?: string;
+  confirmation?: { label: "Next lesson" | "Repeat lesson"; title: string };
   onSelect: (key: string) => void;
   onStart: () => void;
   onCancel: () => void;
@@ -45,20 +45,20 @@ export default function PracticeChooser({ selected, busy, canCancel, message, ne
     const target = selectedRef.current ?? headingRef.current;
     target?.focus({ preventScroll: true });
     target?.scrollIntoView({ block: "start", inline: "nearest" });
-  }, [nextProfileTitle, selected]);
+  }, [confirmation?.title, selected]);
   return (
     <Stack maw={920} mx="auto" gap="lg" className={`${classes.playground} ${classes.practice}`}>
       <Box>
-        {nextProfileTitle && <Text size="sm" c="dimmed" fw={650}>Next lesson</Text>}
-        <Title ref={headingRef} tabIndex={-1} order={1} className={classes.practiceTitle} mt={nextProfileTitle ? 4 : undefined}>
-          {nextProfileTitle ?? "Choose your practice"}
+        {confirmation && <Text size="sm" c="dimmed" fw={650}>{confirmation.label}</Text>}
+        <Title ref={headingRef} tabIndex={-1} order={1} className={classes.practiceTitle} mt={confirmation ? 4 : undefined}>
+          {confirmation?.title ?? "Choose your practice"}
         </Title>
-        {!nextProfileTitle && (
+        {!confirmation && (
           <Text c="dimmed" mt="xs">Choose one focus for this run. You can start another without removing saved practice.</Text>
         )}
       </Box>
       {message && <Alert icon={<IconAlertCircle size={18} />} color="red" role="alert">{message}</Alert>}
-      {!nextProfileTitle && <Radio.Group value={selected} onChange={onSelect} aria-label="Practice focus">
+      {!confirmation && <Radio.Group value={selected} onChange={onSelect} aria-label="Practice focus">
         <Stack gap="sm">
           <Title order={2} size="h3">Module 1: First steps</Title>
           <ProfileChoices profiles={MODULE_ONE_PROFILES} busy={busy} selected={selected} selectedRef={selectedRef} />
@@ -80,9 +80,10 @@ export default function PracticeChooser({ selected, busy, canCancel, message, ne
   );
 }
 
-export function PracticeHeading({ session, busy, onStartNew }: {
+export function PracticeHeading({ session, busy, startNewRef, onStartNew }: {
   session: PracticeSession;
   busy: boolean;
+  startNewRef: React.RefObject<HTMLButtonElement | null>;
   onStartNew: () => void;
 }) {
   const knownAnswerRequired = session.introductionRequired || isVocabularyPractice(session);
@@ -95,7 +96,7 @@ export function PracticeHeading({ session, busy, onStartNew }: {
         )}
         {session.followUp && <Button component="a" variant="subtle" px={0} href={`/practice?session=${encodeURIComponent(session.followUp.sourcePracticeSessionId)}`}>Source practice</Button>}
       </Box>
-      <Button variant="subtle" color="gray" disabled={busy} onClick={onStartNew}>Start new practice</Button>
+      <Button ref={startNewRef} data-practice-focus="start-new" variant="subtle" color="gray" disabled={busy} onClick={onStartNew}>Start new practice</Button>
     </Group>
   );
 }

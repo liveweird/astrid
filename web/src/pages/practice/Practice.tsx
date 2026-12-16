@@ -59,6 +59,21 @@ function practiceReturnPath(session: PracticeSession) {
   return null;
 }
 
+type PracticeChooserMode = false | "all" | "next" | "repeat";
+
+function chooserConfirmation(mode: PracticeChooserMode, session: PracticeSession | null) {
+  if (!session || mode === false || mode === "all") return undefined;
+  if (mode === "repeat") return { label: "Repeat lesson" as const, title: session.title };
+  const nextTitle = nextTaughtProfile(session)?.title;
+  return nextTitle ? { label: "Next lesson" as const, title: nextTitle } : undefined;
+}
+
+function chooserReturnFocus(session: PracticeSession | null, returnError: string): PracticeFocusTarget | null {
+  if (session?.state === "completed") return "summary";
+  if (returnError) return "error";
+  return session ? "startNew" : null;
+}
+
 function PracticeProgress({ session }: { session: PracticeSession }) {
   const progress = session.itemCount > 0 ? (session.cursor / session.itemCount) * 100 : 0;
   return <Box>
@@ -89,9 +104,9 @@ export default function Practice() {
   const [pendingEntry, setPendingEntry] = useState<PracticeOutboxEntry | null>(null);
   const [error, setError] = useState("");
   const [recoveryUnavailable, setRecoveryUnavailable] = useState(false), [selectedTargets, setSelectedTargets] = useState<Set<string>>(() => new Set());
-  const [chooserOpen, setChooserOpen] = useState<false | "all" | "next">(false), [selectedProfile, setSelectedProfile] = useState<string | null>(null);
+  const [chooserOpen, setChooserOpen] = useState<PracticeChooserMode>(false), [selectedProfile, setSelectedProfile] = useState<string | null>(null);
   const { errorRef, feedbackRef, gapFocusRef, matchingFocusRef, hintRef, introductionContentRef, introductionControlRef, itemHeadingRef,
-    lessonContentRef, requestFocus, summaryHeadingRef } = usePracticeFocusQueue(error);
+    lessonContentRef, requestFocus, startNewPracticeRef, summaryHeadingRef } = usePracticeFocusQueue(error);
   const generationRef = useRef(0), chooserReturnErrorRef = useRef(""); useEffect(() => () => { generationRef.current += 1; }, []);
 
   const applyState = (next: PracticeSession, preserveDraft = false) => {
@@ -149,7 +164,7 @@ export default function Practice() {
     }
   };
 
-  const openPracticeChooser = (preselected: string | null = null, mode: "all" | "next" = "all") => {
+  const openPracticeChooser = (preselected: string | null = null, mode: Exclude<PracticeChooserMode, false> = "all") => {
     const generation = generationRef.current + 1;
     generationRef.current = generation;
     chooserReturnErrorRef.current = error;
@@ -165,11 +180,11 @@ export default function Practice() {
   };
 
   const cancelPracticeChooser = () => {
-    generationRef.current += 1;
-    setChooserOpen(false);
-    setSelectedProfile(null);
-    setError(chooserReturnErrorRef.current);
-    if (session?.state === "completed") requestFocus("summary");
+    const returnError = chooserReturnErrorRef.current;
+    const returnFocus = chooserReturnFocus(session, returnError);
+    generationRef.current += 1; setChooserOpen(false);
+    setSelectedProfile(null); setError(returnError);
+    if (returnFocus) requestFocus(returnFocus);
   };
 
   const startNewPractice = async () => {
@@ -253,7 +268,7 @@ export default function Practice() {
     busy={busy}
     canCancel={Boolean(run)}
     message={error}
-    nextProfileTitle={chooserOpen === "next" && session ? nextTaughtProfile(session)?.title : undefined}
+    confirmation={chooserConfirmation(chooserOpen, session)}
     onSelect={setSelectedProfile}
     onStart={() => void startNewPractice()}
     onCancel={cancelPracticeChooser}
@@ -289,7 +304,7 @@ export default function Practice() {
 
   return (
     <Stack gap="lg" maw={920} mx="auto" className={`${classes.playground} ${classes.practice}`}>
-      <PracticeHeading session={session} busy={busy} onStartNew={() => openPracticeChooser()} />
+      <PracticeHeading session={session} busy={busy} startNewRef={startNewPracticeRef} onStartNew={() => openPracticeChooser()} />
       {session.state !== "completed" && <PracticeProgress session={session} />}
       <PracticeError
         message={error}
@@ -314,7 +329,7 @@ export default function Practice() {
         onRepeat={() => {
           const path = practiceReturnPath(session), key = taughtProfileKey(session);
           if (path) navigate(path);
-          else if (key) openPracticeChooser(key);
+          else if (key) openPracticeChooser(key, "repeat");
         }}
         nextProfile={nextProfile && nextProfileKey
           ? { title: nextProfile.title, onChoose: () => openPracticeChooser(nextProfileKey, "next") }

@@ -71,7 +71,7 @@ First/Latest columns and the totals must remain separately readable inside their
 1. Open the optional introduction, item lesson or hint. The revealed text should receive focus and stay readable, including in a short window with enlarged text.
 2. Give an incorrect answer. Check whether feedback distinguishes the target from response constraints and explains opened support. Retry if useful, or choose **Continue** immediately after the saved result.
 3. Refresh midway. The same URL should restore the run, checked answer and support; an unsent draft is not guaranteed to survive refresh. Connection uncertainty offers **Retry saved operation**, retaining the original operation identity.
-4. Complete the run and compare first versus latest outcomes. Retries and earlier answer exposure remain visible; completion does not establish mastery. Use **Start new practice** to compare another focus. Opening the chooser and cancelling should preserve the current URL, draft and pending operation; starting another run retains the earlier recovery record.
+4. Complete the run and compare first versus latest outcomes. Retries and earlier answer exposure remain visible; completion does not establish mastery. Use **Start new practice** to compare another focus. Cancel from an active run to return to the opener with the current URL and draft, or to the alert for a pending operation. Starting another run retains the earlier recovery record.
 
 Assess pacing, exercise transitions, explanation clarity and whether the summary helps decide what to revisit. The [variation audit](practice-variation-audit.md) distinguishes 294 meaningful mixed plans from additional choice/block shuffles; more reviewed language content remains necessary for lasting variety.
 
@@ -89,8 +89,8 @@ A known correction may continue. Opening a lesson/hint must preserve an unfinish
 Refresh an answered item and compare the saved response. On completion, compare selection
 and written-recall cards, first/latest answers and earlier teaching exposure.
 
-Use **Repeat this session** to open the chooser with the lesson selected, or use the suggested **Next**
-to confirm the named successor. Cancelling either returns to the completed run. These sessions offer no target-selection review. Completion is
+Use **Repeat this session** to confirm the same lesson, or choose **Next** to confirm the named successor.
+Cancelling either returns to the completed run. These sessions offer no target-selection review. Completion is
 practice evidence after teaching, not independent mastery. The [activation contract](module-one-activation.md)
 records the first three profiles; the [S04 contract](inanimate-reference-activation.md) defines supplied
 `en bog`/`et brev` gender and separate referential `det`. S04 introduces both forms before two

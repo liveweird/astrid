@@ -33,7 +33,9 @@ it("starts a chosen practice without deleting an uncertain saved run", async () 
   const savedAttempt = listOutbox(practiceId)[0]!;
   await user.click(startNew);
   await user.click(screen.getByRole("button", { name: "Cancel" }));
-  expect(screen.getByRole("alert")).toHaveTextContent(recoveryMessage!);
+  const restoredError = screen.getByRole("alert");
+  expect(restoredError).toHaveTextContent(recoveryMessage!);
+  await waitFor(() => expect(restoredError).toHaveFocus());
   expect(screen.getByRole("button", { name: "Retry saved operation" })).toBeVisible();
   expect(new URLSearchParams(window.location.search).get("session")).toBe(practiceId);
   expect(listOutbox(practiceId)[0]?.body).toBe(savedAttempt.body);
@@ -237,6 +239,7 @@ it("opens and cancels the chooser for an expired owner without renewing or chang
   expect(await screen.findByRole("heading", { name: "Choose your practice" })).toBeVisible();
   expect(new URLSearchParams(window.location.search).get("session")).toBe(practiceId);
   await user.click(screen.getByRole("button", { name: "Cancel" }));
+  await waitFor(() => expect(screen.getByRole("button", { name: "Start new practice" })).toHaveFocus());
   expect(screen.getByRole("button", { name: "dog" })).toHaveAttribute("aria-pressed", "true");
   expect(new URLSearchParams(window.location.search).get("session")).toBe(practiceId);
   expect(renewals).toBe(0);

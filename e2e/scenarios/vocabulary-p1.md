@@ -30,7 +30,8 @@
      Whole-bank answers use each occurrence once.
 5. Complete each run, inspect its summary, reload, then open Next or Repeat and cancel.
    - *Expected*: every item is attempted/completed. Summary rows group repeated reading roles and order scopes while keeping each matching meaning separate and survive reload.
-   - *Expected*: Next focuses the successor title on its confirmation screen. Repeat focuses the selected radio in the full chooser. Cancel returns to the preserved run.
+   - *Expected*: Next focuses the successor title on its confirmation screen. Repeat shows **Repeat lesson**, focuses the exact terminal lesson title and has no focus list. Cancel returns focus to the preserved run.
+   - *Expected*: confirming terminal Repeat sends exactly one creation request and opens a new required introduction with a new run id but the same focus and plan revision.
    - *Expected*: the Coffee and water summary gives choosing and writing the present verb form distinct titles and accessible names.
 
 ## Scenario: P1 latest unknown blocks continuation after an eligible typed answer and preserves both saved results

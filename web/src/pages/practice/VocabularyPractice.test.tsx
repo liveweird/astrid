@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { PracticeCreationRequest } from "../../api/models";
 import {
   completedState, context, json, outcomes, owner, practiceId, profiles, resetPracticeBrowser, state,
 } from "../../test/practiceFixtures";
@@ -240,7 +241,7 @@ function completedP1(focusId: string, planRevision: string, title: string, rows:
   });
 }
 
-it("renders P1 lexical and reading meaning summaries and opens next or repeat choices without discarding the run", async () => {
+it("confirms Next and repeats a retained P1 lesson with its current plan revision", async () => {
   saveP1Run("vocabulary-p1-s1", "vocabulary-p1-s1-1");
   const rows = [
     summaryRow({ label: "Works", lexicalTarget: { entryId: "L027", senseId: "L027-S01", facet: "meaning", direction: "da-en" } }),
@@ -249,11 +250,20 @@ it("renders P1 lexical and reading meaning summaries and opens next or repeat ch
     summaryRow({ label: "Explicit object fact", readingTarget: { facet: "explicit-fact" }, readingRole: "object" }),
   ];
   let completed = completedP1("vocabulary-p1-s1", "vocabulary-p1-s1-1", "Work, reading and today", rows);
-  let creations = 0;
-  vi.stubGlobal("fetch", vi.fn(async (path: string) => {
+  const creations: PracticeCreationRequest[] = [];
+  vi.stubGlobal("fetch", vi.fn(async (path: string, init?: RequestInit) => {
     if (path.endsWith("practice-context")) return json(context());
     if (path.endsWith("practice-profiles")) return json(profiles());
-    if (path.endsWith("practice-sessions")) { creations += 1; return json(completed); }
+    if (path.endsWith("practice-sessions")) {
+      const body = String(init?.body);
+      const request = JSON.parse(body) as PracticeCreationRequest;
+      creations.push(request);
+      expect(listOutbox(request.practiceSessionId)).toEqual([expect.objectContaining({ kind: "creation", body })]);
+      return json(matchingState({
+        id: request.practiceSessionId, focusId: request.focusId, planRevision: request.planRevision,
+        title: completed.title, introductionOpened: false,
+      }));
+    }
     if (path.includes("/practice-sessions/")) return json(completed);
     throw new Error(`Unexpected ${path}`);
   }));
@@ -268,19 +278,39 @@ it("renders P1 lexical and reading meaning summaries and opens next or repeat ch
   expect(screen.getByRole("heading", { name: "Reading and writing" })).toHaveFocus();
   await user.click(screen.getByRole("button", { name: "Cancel" }));
   expect(await screen.findByRole("heading", { name: "Practice complete" })).toHaveFocus();
-  expect(creations).toBe(0);
+  expect(creations).toHaveLength(0);
   expect(localStorage.getItem(`astrid.practice.v1.run.${practiceId}`)).not.toBeNull();
   first.unmount();
 
   saveP1Run("vocabulary-p1-s5", "vocabulary-p1-s5-1");
   completed = completedP1("vocabulary-p1-s5", "vocabulary-p1-s5-1", "Where and when", rows);
+  const sourceRecovery = localStorage.getItem(`astrid.practice.v1.run.${practiceId}`);
+  expect(sourceRecovery).not.toBeNull();
   renderWithProviders(<Practice />);
   await user.click(await screen.findByRole("button", { name: "Repeat this session" }));
-  expect(screen.getByRole("radio", { name: "Where and when" })).toBeChecked();
+  const repeatHeading = screen.getByRole("heading", { name: "Where and when" });
+  expect(screen.getByText("Repeat lesson")).toBeVisible();
+  expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Start practice" })).toBeVisible();
+  expect(screen.getByRole("button", { name: "Cancel" })).toBeVisible();
+  await waitFor(() => expect(repeatHeading).toHaveFocus());
   expect(screen.queryByRole("button", { name: /^Next:/ })).not.toBeInTheDocument();
+  expect(creations).toHaveLength(0);
   await user.click(screen.getByRole("button", { name: "Cancel" }));
   expect(await screen.findByRole("heading", { name: "Practice complete" })).toBeVisible();
-  expect(creations).toBe(0);
+  expect(creations).toHaveLength(0);
+  await user.click(screen.getByRole("button", { name: "Repeat this session" }));
+  await user.click(screen.getByRole("button", { name: "Start practice" }));
+  expect(await screen.findByRole("button", { name: "Session introduction" })).toHaveFocus();
+  expect(creations).toEqual([expect.objectContaining({
+    focusId: "vocabulary-p1-s5", planRevision: "vocabulary-p1-s5-2",
+  })]);
+  const repeatedId = creations[0]!.practiceSessionId;
+  expect(repeatedId).not.toBe(practiceId);
+  expect(window.location.search).toBe(`?session=${repeatedId}`);
+  expect(localStorage.getItem(`astrid.practice.v1.run.${practiceId}`)).toBe(sourceRecovery);
+  expect(listOutbox(practiceId)).toEqual([]);
+  expect(listOutbox(repeatedId)).toEqual([]);
 });
 
 it("lists all five independent P1 profiles in their own chooser group", async () => {

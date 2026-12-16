@@ -75,7 +75,7 @@ the session (`committed`).
    forms**, answers wrongly and checks.
    - *Expected*: an alert shows.
 2. They press **Start new practice** and then **Cancel**.
-   - *Expected*: the chooser appears and then the alert returns; the URL still has the old session.
+   - *Expected*: the chooser appears and then focus returns to the alert; the URL still has the old session.
 3. They press **Retry saved operation**.
    - *Expected*: the feedback status shows; two attempt requests with identical bodies; the server
      holds one attempt.
@@ -86,7 +86,10 @@ the session (`committed`).
    learner reloads and types a draft "læ" into the next part.
 2. They press **Start new practice**, select **Mixed practice** and press **Cancel**.
    - *Expected*: the chooser opened without changing the URL; after cancelling the draft "læ" is
-     still in the field, the URL is unchanged and no development-session request was made.
+     still in the field, the URL is unchanged and no development-session request was made. Focus
+     returns to the visible **Start new practice** action below the fixed header at phone width. The
+     learner opens and cancels it again at 320 px with 200% text; focus returns to the same visible
+     action, the draft and URL remain exact, and the restored active state passes Axe.
 3. They press **Start new practice** again and start **Mixed practice**.
    - *Expected*: "Part 1 of 8" on a different session id; the old run's record is still in
      `localStorage`.

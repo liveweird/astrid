@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { PracticeSession } from "../../api/models";
 import type { PracticeOutboxEntry } from "./practiceRecovery";
 
-export type PracticeFocusTarget = "item" | "feedback" | "summary" | "error" | "introductionControl" | "introduction" | "lesson" | "hint" | "gaps" | "matching";
+export type PracticeFocusTarget = "item" | "feedback" | "summary" | "error" | "startNew" | "introductionControl" | "introduction" | "lesson" | "hint" | "gaps" | "matching";
 
 export function pendingFocus(entry: PracticeOutboxEntry, session: PracticeSession): PracticeFocusTarget {
   if (entry.kind === "attempt") return "feedback";
@@ -36,6 +36,7 @@ export function usePracticeFocusQueue(error: string) {
   const feedbackRef = useRef<HTMLDivElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
   const summaryHeadingRef = useRef<HTMLHeadingElement>(null);
+  const startNewPracticeRef = useRef<HTMLButtonElement>(null);
   const introductionContentRef = useRef<HTMLParagraphElement>(null);
   const introductionControlRef = useRef<HTMLButtonElement>(null);
   const lessonContentRef = useRef<HTMLParagraphElement>(null);
@@ -52,6 +53,7 @@ export function usePracticeFocusQueue(error: string) {
     if (!error && request.sequence === 0) return;
     const refs = {
       item: itemHeadingRef, feedback: feedbackRef, summary: summaryHeadingRef, error: errorRef,
+      startNew: startNewPracticeRef,
       introductionControl: introductionControlRef, introduction: introductionContentRef,
       lesson: lessonContentRef, hint: hintRef, gaps: gapFocusRef, matching: matchingFocusRef,
     };
@@ -61,6 +63,6 @@ export function usePracticeFocusQueue(error: string) {
   }, [error, request]);
   return {
     errorRef, feedbackRef, gapFocusRef, matchingFocusRef, hintRef, introductionContentRef, introductionControlRef, itemHeadingRef,
-    lessonContentRef, requestFocus, summaryHeadingRef,
+    lessonContentRef, requestFocus, startNewPracticeRef, summaryHeadingRef,
   };
 }

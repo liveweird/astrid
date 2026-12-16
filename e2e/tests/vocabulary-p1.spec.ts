@@ -400,10 +400,30 @@ for (const profile of PROFILES) {
       await expect(page.getByRole("heading", { name: successor.title, exact: true })).toBeFocused();
     } else {
       await page.getByRole("button", { name: "Repeat this session", exact: true }).click();
-      await expect(page.getByRole("radio", { name: profile.title, exact: true })).toBeChecked();
+      await expect(page.getByText("Repeat lesson", { exact: true })).toBeVisible();
+      await expect(page.getByRole("heading", { name: profile.title, level: 1, exact: true })).toBeFocused();
+      await expect(page.getByRole("radiogroup", { name: "Practice focus" })).toHaveCount(0);
     }
     await page.getByRole("button", { name: "Cancel", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Practice complete", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Practice complete", exact: true })).toBeFocused();
+    if (!successor) {
+      let creations = 0;
+      page.on("request", (request) => {
+        if (request.method() === "POST" && new URL(request.url()).pathname === "/api/v1/practice-sessions") creations += 1;
+      });
+      await page.getByRole("button", { name: "Repeat this session", exact: true }).click();
+      await page.getByRole("button", { name: "Start practice", exact: true }).click();
+      await expect(page.getByRole("button", { name: "Session introduction", exact: true })).toBeFocused();
+      expect(creations).toBe(1);
+      const repeated = await stateFor(page);
+      expect(repeated.id).not.toBe(state.id);
+      expect(repeated).toMatchObject({
+        focusId: state.focusId,
+        planRevision: state.planRevision,
+        introductionRequired: true,
+        introductionOpened: false,
+      });
+    }
   });
 }
 

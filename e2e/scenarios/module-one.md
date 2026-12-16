@@ -11,9 +11,11 @@
    - Expected: “Your answer” and “Expected answer” identify the Danish words `du` and `jeg`. Both have Danish language tags. Feedback regains focus and continuation is available. The feedback passes Axe.
 3. Retry with `jeg` and finish the six activities.
    - Expected: the summary counts six completed activities, seven answers and one retry.
-4. Open Next. Inspect and cancel the confirmation.
+4. Open Repeat. Inspect and cancel the compact confirmation.
+   - Expected: **Repeat lesson** and the exact lesson title replace the chooser; no focus list appears. The title receives focus below the fixed header, then Tab reaches **Start practice** and **Cancel** in order. Repeat is opened and cancelled again at 320 px with 200% text, where the focused title and actions stay fully in view. Both layouts pass Axe, no session is created, and each Cancel returns focus to the same summary.
+5. Open Next. Inspect and cancel the confirmation.
    - Expected: the title of the groups lesson receives focus below the header. It and both actions stay in view at phone width and at 320 px with 200% text. The page passes Axe and no new session is created. Cancel returns focus to the same summary.
-5. Open Next again, confirm and reload.
+6. Open Next again, confirm and reload.
    - Expected: exactly one new run starts for the groups lesson. It returns to its required introduction after reload.
 
 ## Scenario: first steps teach before assessment and retain scoped outcomes for ${profile.focus}
@@ -27,8 +29,8 @@
    - Expected: the S04 cue and all Danish answer controls carry Danish language tags; correct saved answers include the introduction exposure, selection and recall remain distinct, and the profile's exact item budget is preserved.
 4. Reload the completed run.
    - Expected: summary outcomes remain exact; no unsupported targeted-review controls appear.
-5. Open the repeat chooser and the next-lesson confirmation, including S04 → S05. Cancel each.
-   - Expected: Repeat focuses the selected radio. Next focuses the successor title. Both keep the completed source run without a new creation request.
+5. Open the compact repeat and next-lesson confirmations, including S04 → S05. Cancel each.
+   - Expected: Repeat shows **Repeat lesson**, focuses the exact current lesson title and has no focus list. Next focuses the successor title. Neither action creates a session before confirmation; both return focus to the unchanged completed summary.
 
 ## Scenario: first steps reflow teaching and scoped summaries for ${profile.focus} in ${theme} at ${viewport.width}
 

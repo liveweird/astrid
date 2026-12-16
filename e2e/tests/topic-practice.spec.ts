@@ -183,7 +183,7 @@ test("cancelling topic selection restores an uncertain answer and its exact retr
   await page.getByRole("button", { name: "Start new practice", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Choose your practice", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
-  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.getByRole("alert")).toBeFocused();
   expect(new URL(page.url()).searchParams.get("session")).toBe(old.id);
   await page.getByRole("button", { name: "Retry saved operation", exact: true }).click();
   await expect(page.getByRole("status")).toBeVisible();
@@ -193,6 +193,7 @@ test("cancelling topic selection restores an uncertain answer and its exact retr
 });
 
 test("opening and cancelling the chooser preserves a draft and the old recovery record", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   const state = await openVerbs(page);
   await saveWrongAttempt(page.request, state.currentExercise!);
   expect((await page.request.post(`/api/v1/practice-sessions/${state.id}/advance`, {
@@ -208,10 +209,30 @@ test("opening and cancelling the chooser preserves a draft and the old recovery 
   expect(page.url()).toBe(oldUrl);
   await page.getByRole("radio", { name: "Mixed practice", exact: true }).check();
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  const startNew = page.getByRole("button", { name: "Start new practice", exact: true });
+  await expect(startNew).toBeFocused();
+  await expect(startNew).toBeInViewport({ ratio: 1 });
+  let header = (await page.getByRole("banner").boundingBox())!;
+  expect((await startNew.boundingBox())!.y).toBeGreaterThanOrEqual(header.y + header.height);
   await expect(page.getByRole("textbox")).toHaveValue("læ");
   expect(page.url()).toBe(oldUrl);
   expect(bootstraps).toBe(0);
-  await page.getByRole("button", { name: "Start new practice", exact: true }).click();
+  await page.setViewportSize({ width: 320, height: 844 });
+  const enlarged = await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+  await startNew.click();
+  await expect(page.getByRole("heading", { name: "Choose your practice", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(startNew).toBeFocused();
+  await expect(startNew).toBeInViewport({ ratio: 1 });
+  header = (await page.getByRole("banner").boundingBox())!;
+  expect((await startNew.boundingBox())!.y).toBeGreaterThanOrEqual(header.y + header.height);
+  await expect(page.getByRole("textbox")).toHaveValue("læ");
+  expect(page.url()).toBe(oldUrl);
+  expect(bootstraps).toBe(0);
+  await scan(page);
+  await enlarged.evaluate((style) => style.parentNode?.removeChild(style));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await startNew.click();
   await choosePractice(page);
   await expect(page.getByText("Part 1 of 8", { exact: true })).toBeVisible();
   expect(new URL(page.url()).searchParams.get("session")).not.toBe(state.id);

@@ -141,3 +141,11 @@ Prioritize Repeat and Cancel focus for the next software correction. In the begi
 ### Playground matching feedback
 
 In **Match English and Danish words** (E014, seed 47, index 0), make one match and choose **Check matches**. Feedback receives focus, but its title is above the viewport in both browsers at 390 × 844 and at 320 × 844 with 200% text. At enlarged sizes, the screen shows a later part of the match feedback without its heading. Focus and scroll to the start of the feedback so its title and first explanation are visible below the fixed header.
+
+## Repeat and active cancellation in app 0.26.3
+
+The user selected the Repeat and Cancel focus corrections. **Repeat this session** opens the same compact confirmation as **Next**, with focus on the named lesson and both actions immediately below it. **Start practice** creates a fresh run for that lesson through the existing creation outbox. Cancelling either confirmation returns focus to the completed summary.
+
+Cancelling **Start new practice** during an active lesson restores focus to that button, with the original URL and draft answer. When a pending operation has an alert, cancelling restores focus to the alert so the learner can retry the same operation.
+
+Chromium and WebKit verified the confirmation and active cancellation at 390 × 844 and 320 × 844 with 200% text. The focused controls cleared the fixed header, the Repeat actions followed the heading in keyboard order, and Axe passed on the checked screens. Starting Repeat created one new work-and-study run with the expected lesson and required introduction. The retained revision-one profile also passed a component test for starting its current revision-two plan while preserving the original run.

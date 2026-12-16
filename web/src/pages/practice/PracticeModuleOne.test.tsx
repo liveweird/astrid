@@ -255,7 +255,7 @@ it("uses only the server canAdvance projection and preserves the typed retry", a
   expect(await screen.findByRole("button", { name: "Continue" })).toBeEnabled();
 });
 
-it("opens repeat in the chooser and starts the confirmed next lesson without discarding the completed run", async () => {
+it("confirms repeat and starts the named next lesson without discarding the completed run", async () => {
   saveModuleOneRun();
   const rows = [
     ["Singular subject selection", "selection"], ["Singular subject recall", "recall"],
@@ -284,9 +284,12 @@ it("opens repeat in the chooser and starts the confirmed next lesson without dis
   expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Start selected review" })).not.toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Repeat this session" }));
-  const repeatChoice = screen.getByRole("radio", { name: "Talking about one person" });
-  expect(repeatChoice).toBeChecked();
-  await waitFor(() => expect(repeatChoice).toHaveFocus());
+  const repeatHeading = screen.getByRole("heading", { name: "Talking about one person" });
+  expect(screen.getByText("Repeat lesson")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Start practice" })).toBeVisible();
+  expect(screen.getByRole("button", { name: "Cancel" })).toBeVisible();
+  expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+  await waitFor(() => expect(repeatHeading).toHaveFocus());
   expect(creations).toBe(0);
   await user.click(screen.getByRole("button", { name: "Cancel" }));
   const summary = await screen.findByRole("heading", { name: "Practice complete" });
