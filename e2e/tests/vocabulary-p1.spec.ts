@@ -139,6 +139,7 @@ async function openProfile(page: Page, profile: typeof PROFILES[number]) {
   await page.goto("/practice");
   await expect(page.getByRole("heading", { name: "A day of work and study", exact: true })).toBeVisible();
   await choosePractice(page, profile.title);
+  await expect(page.getByRole("button", { name: "Session introduction", exact: true })).toBeFocused();
   const state = await stateFor(page);
   expect(state).toMatchObject({
     focusId: profile.focus,
@@ -149,7 +150,6 @@ async function openProfile(page: Page, profile: typeof PROFILES[number]) {
     introductionRequired: true,
     introductionOpened: false,
   });
-  await expect(page.getByRole("button", { name: "Session introduction", exact: true })).toBeFocused();
   return state;
 }
 
