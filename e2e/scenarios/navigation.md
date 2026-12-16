@@ -42,6 +42,20 @@ Runs for the first fixed lesson (**Talking about one person**) and one bounded e
    - *Expected*: the attempt is sent twice with byte-identical bodies and the same `attemptId`, while
      the server still records exactly one attempt for the item.
 
+## Scenario: completed lesson offers its saved result and another lesson starts directly
+
+1. The learner starts **Talking about one person**, opens its required introduction and completes
+   all six activities through the real saved-attempt and advance APIs.
+   - *Expected*: the runner reads the confirmed completed session and shows **Practice complete**.
+2. They return to Lessons.
+   - *Expected*: the passive directory identifies a saved result, explains that its follow-up
+     actions remain available, passes axe/reflow, and offers **View saved result** instead of resume copy.
+3. They view the saved result.
+   - *Expected*: the exact completed session opens with its result and available follow-up controls.
+4. They return to Lessons and start **Talking to and about groups**.
+   - *Expected*: the next lesson starts directly as a separate run without a resume-or-start prompt,
+     while the first completed session remains unchanged.
+
 ## Scenario: an unknown route is safe and returns to Lessons without starting learning
 
 1. The learner opens an unknown URL while every `/api/` request is recorded.

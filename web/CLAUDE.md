@@ -64,6 +64,8 @@ Practice persists under `astrid.practice.v1.*` in `localStorage` (run, latest po
 `identity` + `body` **unchanged**. Recovery requires the original cookie and storage; otherwise **Start new practice** (old server history stays intact). A confirmed grade is read back, never regraded.
 Persistence failures surface as `PracticePersistenceError` and the operation is **not sent**. Related records: `docs/knowledge/runtime-recovery.md`, `practice-continuity.md`.
 
+Practice records an optional, owner-bound completion receipt after the server confirms the saved run is complete. Lessons uses the receipt for **View saved result**. An unresolved outbox entry takes precedence and keeps the resume choice available.
+
 Standalone matching keeps the pending serialized attempt in memory and resends it exactly; keep the page open for recovery. The board is scoped to the exercise ID, so an unfinished English selection cannot survive regeneration. A confirmed retry retains pairs, unlocks all of them and focuses the board. Matching feedback maps server rows to displayed words; the UI never determines correctness.
 
 ## Theme and brand

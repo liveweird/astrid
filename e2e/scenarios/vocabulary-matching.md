@@ -9,11 +9,12 @@ establish reproducible behavior, not teaching approval.
 
 ## Scenario: matching supplies four bilingual article bundles and supports keyboard pairing removal and grading
 
-1. Generate **Match English and Danish words**, seed 47/index 5.
+1. At 390×844, generate **Match English and Danish words**, seed 47/index 0.
    - *Expected*: four English meanings, four Danish article+noun phrases, opaque positional IDs,
      four unlinked targets, correct language tags and disabled checking before any match.
-2. Use Enter/Space to select a pair; remove it using Enter, then fill the whole board by keyboard.
-   - *Expected*: all four facets met, four per-pair feedback rows and focused Good work feedback.
+2. Use Enter/Space to select a pair; remove it using Enter, then fill the whole board and submit by keyboard.
+   - *Expected*: all four facets met and four per-pair feedback rows. The focused panel starts below
+     the fixed header, with the Good work title and first explanation in view.
 
 ## Scenario: regeneration clears an unfinished English selection before pairing on the new board
 
@@ -49,6 +50,7 @@ Runs in light and dark at 320×844 with 200% text.
 1. Scan the empty board, one-correct-pair feedback, partial mixed feedback and complete success.
    - *Expected*: no horizontal overflow or Axe WCAG A/AA violations; badges remain unclipped.
      Text-range bounds for each chosen pair and feedback card stay within that card, catching
-     local clipping that document overflow cannot detect.
+     local clipping that document overflow cannot detect. Each focused feedback panel starts below
+     the fixed header with its title and first explanation in view.
 2. Use retry to edit earlier pairs before completing the board.
    - *Expected*: all controls remain usable with enlarged text.

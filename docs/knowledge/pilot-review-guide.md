@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This walkthrough helps evaluate the private preview before broader content or media work. Open `http://localhost:8088` for Lessons, with fifteen Module 1 sessions, five work-and-study sessions, six food-and-shopping sessions and six places-and-journeys sessions. Review includes three practice sets and cumulative mixed review. Browsing is passive. Starting a lesson opens the saved runner, and **Resume saved practice** returns to the same run. The fifty-one standalone exercise entries are under Developer tools at `http://localhost:8088/playground`. Danish remains a draft awaiting teaching review.
+This walkthrough helps evaluate the private preview before broader content or media work. Open `http://localhost:8088` for Lessons, with fifteen Module 1 sessions, five work-and-study sessions, six food-and-shopping sessions and six places-and-journeys sessions. Review includes three practice sets and cumulative mixed review. Browsing is passive. **Resume saved practice** returns to an unfinished run. **View saved result** opens a confirmed completion, and another lesson can start directly from its row. The fifty-one standalone exercise entries are under Developer tools at `http://localhost:8088/playground`. Danish remains a draft awaiting teaching review.
 
 ## Beginner trial
 

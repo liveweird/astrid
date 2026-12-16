@@ -13,6 +13,7 @@ type Item = { id: string; text: string };
 type Exercise = { id: string; formatId: string; prompt: { matchingColumns: { left: Item[]; right: Item[] } }; lexicalTargets: unknown[] };
 type PairResult = { leftId: string; rightId?: string; feedback: string; targetSatisfaction: string; meaningSatisfaction: string; responseConstraintStatus: string; linguisticStatus: string };
 type Grade = {
+  feedback: string;
   targetSatisfaction: string;
   meaningSatisfaction: string;
   responseConstraintStatus: string;
@@ -28,7 +29,7 @@ async function openMatching(page: Page) {
   await expect(page.getByRole("button", { name: "Check answer", exact: true })).toBeVisible();
   await openGenerationControls(page);
   await page.getByRole("textbox", { name: "Next generation seed", exact: true }).fill("47");
-  await page.getByRole("textbox", { name: "Next generation index", exact: true }).fill("5");
+  await page.getByRole("textbox", { name: "Next generation index", exact: true }).fill("0");
   const response = page.waitForResponse((r) => r.request().method() === "POST" &&
     new URL(r.url()).pathname === "/api/v1/exercises" && r.status() === 201);
   await page.getByRole("combobox", { name: "Exercise type", exact: true }).click();
@@ -60,12 +61,26 @@ async function selectPairs(page: Page, exercise: Exercise, pairs: Pair[], keyboa
   }
 }
 
-async function check(page: Page) {
+async function check(page: Page, keyboardSubmit = false) {
   const response = page.waitForResponse((r) => r.request().method() === "POST" &&
     new URL(r.url()).pathname === "/api/v1/attempts" && r.status() === 200);
-  await page.getByRole("button", { name: "Check matches", exact: true }).click();
+  const submit = page.getByRole("button", { name: "Check matches", exact: true });
+  if (keyboardSubmit) {
+    await submit.focus();
+    await page.keyboard.press("Enter");
+  } else await submit.click();
   const result = await (await response).json() as Grade;
-  await expect(page.getByRole("status")).toBeFocused();
+  const feedback = page.getByRole("status");
+  await expect(feedback).toBeFocused();
+  const header = await page.getByRole("banner").boundingBox();
+  const feedbackBox = await feedback.boundingBox();
+  expect(header, "fixed header must have a rendered box").not.toBeNull();
+  expect(feedbackBox, "focused matching feedback must have a rendered box").not.toBeNull();
+  expect(feedbackBox!.y, "focused matching feedback starts below the fixed header")
+    .toBeGreaterThanOrEqual(header!.y + header!.height - 1);
+  // WebKit can round a fully visible element's intersection down by a fraction of a pixel.
+  await expect(feedback.getByText(/^(Good work|Look at the target once more)$/)).toBeInViewport({ ratio: 0.99 });
+  await expect(feedback.getByText(result.feedback, { exact: true }).first()).toBeInViewport({ ratio: 0.99 });
   expect(result.linguisticScope).toBe("danish-matching");
   expect(result.matchingResults).toHaveLength(4);
   for (const row of result.matchingResults) {
@@ -105,6 +120,7 @@ async function scan(page: Page) {
 }
 
 test("matching supplies four bilingual article bundles and supports keyboard pairing removal and grading", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   const exercise = await openMatching(page);
   const { left, right } = exercise.prompt.matchingColumns;
   expect(exercise.lexicalTargets).toHaveLength(4);
@@ -122,7 +138,7 @@ test("matching supplies four bilingual article bundles and supports keyboard pai
   await page.keyboard.press("Enter");
   await expect(page.getByRole("button", { name: "Check matches", exact: true })).toBeDisabled();
   await selectPairs(page, exercise, pairs, true);
-  expect(await check(page)).toMatchObject({ targetSatisfaction: "met", meaningSatisfaction: "met", responseConstraintStatus: "met", linguisticStatus: "acceptable", retryNumber: 1 });
+  expect(await check(page, true)).toMatchObject({ targetSatisfaction: "met", meaningSatisfaction: "met", responseConstraintStatus: "met", linguisticStatus: "acceptable", retryNumber: 1 });
   await expect(page.getByRole("status").getByText("Good work", { exact: true })).toBeVisible();
   await expect(page.getByRole("group", { name: "Matching feedback", exact: true })).toBeVisible();
 });

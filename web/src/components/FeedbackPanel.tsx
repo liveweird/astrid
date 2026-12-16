@@ -205,13 +205,16 @@ function FeedbackBadges({ attempt, tileResponse, matchingCount, packetMatching }
   );
 }
 
-export default function FeedbackPanel({ attempt, exercise, focusRef, supportDescription, submittedAnswer, tileResponse = false }: {
+export default function FeedbackPanel({
+  attempt, exercise, focusRef, supportDescription, submittedAnswer, tileResponse = false, explanationFirst = false,
+}: {
   attempt: Attempt;
   exercise?: Exercise;
   focusRef?: Ref<HTMLDivElement>;
   supportDescription?: string;
   submittedAnswer?: string;
   tileResponse?: boolean;
+  explanationFirst?: boolean;
 }) {
   const scope = attempt.linguisticScope;
   const met = attempt.targetSatisfaction === "met";
@@ -255,9 +258,10 @@ export default function FeedbackPanel({ attempt, exercise, focusRef, supportDesc
       role="status"
     >
       <Stack gap="xs">
+        {explanationFirst && <Text>{attempt.feedback}</Text>}
         <FeedbackBadges attempt={attempt} tileResponse={tileResponse}
           matchingCount={matchingCount} packetMatching={packetMatching} />
-        <Text>{attempt.feedback}</Text>
+        {!explanationFirst && <Text>{attempt.feedback}</Text>}
         {wordEvidence && (
           <>
             <Group gap="lg" align="start">

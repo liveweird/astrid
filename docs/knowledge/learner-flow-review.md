@@ -151,3 +151,13 @@ Cancelling **Start new practice** during an active lesson restores focus to that
 Chromium and WebKit verified the confirmation and active cancellation at 390 × 844 and 320 × 844 with 200% text. The focused controls cleared the fixed header, the Repeat actions followed the heading in keyboard order, and Axe passed on the checked screens. Starting Repeat created one new work-and-study run with the expected lesson and required introduction. The retained revision-one profile also passed a component test for starting its current revision-two plan while preserving the original run.
 
 [Astrid v0.26.3](https://github.com/liveweird/astrid/releases/tag/v0.26.3) was published from annotated tag source `fe1ef7e`. All five [exact-master CI jobs](https://github.com/liveweird/astrid/actions/runs/49687936331) passed. BL-077 tracks the completed-run message in Lessons, and BL-078 tracks standalone matching feedback focus.
+
+The local preview now serves the tagged v0.26.3 image. A test restore of the pre-deployment backup recovered schema versions 1–3. The app-only rollout kept the existing PostgreSQL process and mounts, and six deployed Chromium and WebKit checks verified the build stamp, lesson confirmation and active cancellation.
+
+## Observed delivery in app 0.26.4
+
+BL-077 gives a confirmed completion a **View saved result** link in Lessons. Starting another lesson or mixed review goes straight to the new run. Unfinished runs, runs without a completion receipt, and runs with a pending operation still offer the resume choice. Browsing Lessons reads the saved state from the browser and leaves the practice history untouched.
+
+BL-078 moves focus to standalone matching feedback after **Check matches** and aligns its top below the fixed app header. The explanation appears directly after the title, ahead of the assessment badges. **Try again** returns focus to the editable board with earlier pairs retained.
+
+All 50 packaged Chromium and WebKit checks passed for navigation, matching, cumulative review, multi-tab practice and recovery. The matching checks verified keyboard submission at 390 × 844 and full visibility of the title and explanation at 320 × 844 with 200% text in both themes. The lesson journey reopened the completed result and started a separately saved next lesson.

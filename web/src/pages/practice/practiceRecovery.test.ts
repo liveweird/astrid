@@ -1,6 +1,6 @@
 import {
-  abandonRun, latestRunRecovery, listOutbox, loadRunRecovery, PracticePersistenceError,
-  PracticeOutboxConflictError, removeOutboxEntry, saveOutboxEntry, saveRunRecovery,
+  abandonRun, latestRunRecovery, listOutbox, loadRunRecovery, noteCompletedPractice, PracticePersistenceError,
+  PracticeOutboxConflictError, removeOutboxEntry, savedPractice, savedPracticeId, saveOutboxEntry, saveRunRecovery,
   saveRunWithCreation,
 } from "./practiceRecovery";
 
@@ -46,6 +46,67 @@ it("ignores malformed recovery records without changing them", () => {
   localStorage.setItem(`astrid.practice.v1.run.${run.practiceSessionId}`, "{");
   localStorage.setItem("astrid.practice.v1.latest", run.practiceSessionId);
   expect(latestRunRecovery()).toBeNull();
+});
+
+it("distinguishes an owner-bound completed result from active or unknown saved work", () => {
+  saveRunRecovery(run);
+  expect(savedPractice()).toEqual({ practiceSessionId: run.practiceSessionId, completed: false });
+
+  noteCompletedPractice({ id: run.practiceSessionId, ownerSessionId: run.ownerSessionId, state: "active" });
+  expect(savedPractice()?.completed).toBe(false);
+  noteCompletedPractice({ id: run.practiceSessionId, ownerSessionId: run.ownerSessionId, state: "completed" });
+
+  expect(savedPractice()).toEqual({ practiceSessionId: run.practiceSessionId, completed: true });
+  expect(loadRunRecovery(run.practiceSessionId)).toEqual(run);
+  expect(localStorage.getItem("astrid.practice.v1.latest")).toBe(run.practiceSessionId);
+});
+
+it("keeps pending or corrupt completion data on the conservative resumable path", () => {
+  saveRunRecovery(run);
+  noteCompletedPractice({ id: run.practiceSessionId, ownerSessionId: run.ownerSessionId, state: "completed" });
+  localStorage.setItem(
+    `astrid.practice.v1.outbox.${run.practiceSessionId}.attempt.corrupt`,
+    "{",
+  );
+  expect(savedPractice()?.completed).toBe(false);
+
+  localStorage.removeItem(`astrid.practice.v1.outbox.${run.practiceSessionId}.attempt.corrupt`);
+  localStorage.setItem(`astrid.practice.v1.completed.${run.practiceSessionId}`, "{");
+  expect(savedPractice()?.completed).toBe(false);
+});
+
+it("ignores a completion receipt from another owner and never disrupts confirmed completion on storage failure", () => {
+  saveRunRecovery(run);
+  noteCompletedPractice({
+    id: run.practiceSessionId,
+    ownerSessionId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    state: "completed",
+  });
+  expect(savedPractice()?.completed).toBe(false);
+
+  const setItem = vi.spyOn(localStorage, "setItem").mockImplementation(() => {
+    throw new DOMException("full", "QuotaExceededError");
+  });
+  expect(() => noteCompletedPractice({
+    id: run.practiceSessionId, ownerSessionId: run.ownerSessionId, state: "completed",
+  })).not.toThrow();
+  setItem.mockRestore();
+  expect(savedPractice()?.completed).toBe(false);
+});
+
+it("keeps a validated pointer resumable when the optional completion receipt cannot be read", () => {
+  saveRunRecovery(run);
+  const originalGetItem = localStorage.getItem.bind(localStorage);
+  const getItem = vi.spyOn(localStorage, "getItem").mockImplementation((key) => {
+    if (key === `astrid.practice.v1.completed.${run.practiceSessionId}`) {
+      throw new DOMException("denied", "SecurityError");
+    }
+    return originalGetItem(key);
+  });
+
+  expect(savedPracticeId()).toBe(run.practiceSessionId);
+  expect(savedPractice()).toEqual({ practiceSessionId: run.practiceSessionId, completed: false });
+  getItem.mockRestore();
 });
 
 it("skips unrelated and malformed outbox values and preserves another latest run", () => {

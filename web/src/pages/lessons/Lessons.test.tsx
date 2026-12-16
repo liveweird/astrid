@@ -2,7 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { context, owner, practiceId, profiles, json } from "../../test/practiceFixtures";
 import { renderWithProviders } from "../../test/render";
-import { listOutbox, saveRunRecovery } from "../practice/practiceRecovery";
+import { listOutbox, noteCompletedPractice, saveRunRecovery } from "../practice/practiceRecovery";
 import Lessons from "./Lessons";
 
 beforeEach(() => {
@@ -240,6 +240,31 @@ it("cancels the cumulative saved-run choice without changing its prepared contex
   expect(listOutbox(practiceId)).toEqual([]);
 });
 
+it("starts mixed review directly when the saved lesson is complete", async () => {
+  saveRunRecovery({ ownerSessionId: owner, practiceSessionId: practiceId,
+    focusId: "reading-basics", planRevision: "practice-1", seed: 47 });
+  noteCompletedPractice({ id: practiceId, ownerSessionId: owner, state: "completed" });
+  const createdId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  vi.spyOn(crypto, "randomUUID").mockReturnValue(createdId);
+  vi.stubGlobal("fetch", vi.fn(async (path: string) => {
+    if (path.endsWith("development-session")) return json({ mode: "development" });
+    if (path.endsWith("practice-review-context")) return json(reviewContext(8, 4));
+    if (path.endsWith("practice-context")) return json(context());
+    throw new Error(`Unexpected ${path}`);
+  }));
+  renderWithProviders(<Lessons />);
+
+  await userEvent.click(screen.getByRole("button", { name: "Prepare mixed review" }));
+  await screen.findByText("8 activities ready");
+  await userEvent.click(screen.getByRole("button", { name: "Start mixed review" }));
+
+  expect(screen.queryByText("Choose what to do with saved practice")).not.toBeInTheDocument();
+  await waitFor(() => expect(window.location.search).toBe(`?session=${createdId}`));
+  expect(listOutbox(createdId)[0]).toMatchObject({ kind: "creation", identity: createdId, ownerSessionId: owner });
+  expect(JSON.parse(listOutbox(createdId)[0]!.body)).toMatchObject({ focusId: "cumulative-review" });
+  expect(listOutbox(practiceId)).toEqual([]);
+});
+
 it("does not save a ghost cumulative run when delayed revalidation finishes after unmount", async () => {
   saveRunRecovery({ ownerSessionId: owner, practiceSessionId: practiceId,
     focusId: "reading-basics", planRevision: "practice-1", seed: 47 });
@@ -394,6 +419,49 @@ it("offers an explicit resume or new-run choice and keeps the saved run on cance
   expect(start).toHaveFocus();
   expect(localStorage.getItem("astrid.practice.v1.latest")).toBe(practiceId);
   expect(fetch).not.toHaveBeenCalled();
+});
+
+it("shows a confirmed result and starts another lesson directly without replacing it", async () => {
+  const completedRun = { ownerSessionId: owner, practiceSessionId: practiceId,
+    focusId: "reading-basics", planRevision: "practice-1", seed: 47 };
+  saveRunRecovery(completedRun);
+  noteCompletedPractice({ id: practiceId, ownerSessionId: owner, state: "completed" });
+  const createdId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  vi.spyOn(crypto, "randomUUID").mockReturnValue(createdId);
+  vi.stubGlobal("fetch", vi.fn(async (path: string) => {
+    if (path.endsWith("practice-profiles")) return json(profiles());
+    throw new Error(`Unexpected ${path}`);
+  }));
+  renderWithProviders(<Lessons />);
+
+  expect(screen.getByText("Your last result is saved", { exact: true })).toBeVisible();
+  expect(screen.getByRole("link", { name: "View saved result" })).toHaveAttribute(
+    "href", `/practice?session=${practiceId}`,
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Start Present verb forms" }));
+
+  await waitFor(() => expect(window.location.search).toBe(`?session=${createdId}`));
+  expect(screen.queryByText("Choose what to do with saved practice")).not.toBeInTheDocument();
+  expect(localStorage.getItem(`astrid.practice.v1.run.${practiceId}`)).toBe(JSON.stringify(completedRun));
+  expect(localStorage.getItem(`astrid.practice.v1.completed.${practiceId}`)).not.toBeNull();
+});
+
+it("rechecks the latest saved run before start when another tab selected active work", async () => {
+  saveRunRecovery({ ownerSessionId: owner, practiceSessionId: practiceId,
+    focusId: "reading-basics", planRevision: "practice-1", seed: 47 });
+  noteCompletedPractice({ id: practiceId, ownerSessionId: owner, state: "completed" });
+  const activeId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  renderWithProviders(<Lessons />);
+  saveRunRecovery({ ownerSessionId: owner, practiceSessionId: activeId,
+    focusId: "present-verbs", planRevision: "present-verbs-1", seed: 48 });
+
+  await userEvent.click(screen.getByRole("button", { name: "Start Present verb forms" }));
+
+  expect(screen.getByText("Choose what to do with saved practice", { exact: true })).toBeVisible();
+  expect(screen.getAllByRole("link", { name: "Resume saved practice" })
+    .map((link) => link.getAttribute("href"))).toEqual([
+    `/practice?session=${activeId}`, `/practice?session=${activeId}`,
+  ]);
 });
 
 it("ignores corrupt or blocked saved recovery while keeping lessons browsable", () => {

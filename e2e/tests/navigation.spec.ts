@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { choosePractice, readPractice, wrongAnswer, type PracticeExercise } from "../support/practice.js";
+import {
+  choosePractice, ownerHeaders, readPractice, wrongAnswer, type PracticeExercise, type PracticeState,
+} from "../support/practice.js";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
@@ -184,6 +186,56 @@ test("home resume preserves an outstanding attempt identity and replays its exac
   expect((JSON.parse(bodies[1]!) as { attemptId: string }).attemptId)
     .toBe((JSON.parse(bodies[0]!) as { attemptId: string }).attemptId);
   expect((await readPractice(page.request, practiceSessionId)).items[0]!.attemptCount).toBe(1);
+});
+
+test("completed lesson offers its saved result and another lesson starts directly", async ({ page }) => {
+  const subjects: Record<string, string> = {
+    I: "jeg", "you (one person)": "du", he: "han", she: "hun",
+  };
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start Talking about one person", exact: true }).click();
+  await page.waitForURL(/\/practice\?session=[0-9a-f-]+$/);
+  const completedId = new URL(page.url()).searchParams.get("session")!;
+  await page.getByRole("button", { name: "Session introduction", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Check answer", exact: true })).toBeVisible();
+  let state = await readPractice(page.request, completedId);
+  while (state.state !== "completed") {
+    const cue = state.currentExercise!.prompt.cue!;
+    const answer = subjects[cue];
+    expect(answer, `The first lesson cue ${cue} has a bounded Danish answer`).toBeTruthy();
+    const attempt = await page.request.post("/api/v1/attempts", {
+      headers: { "X-Astrid-Client": "playground" },
+      data: {
+        attemptId: crypto.randomUUID(), exerciseId: state.currentExercise!.id,
+        answer: { kind: "text", text: answer }, hintUsed: false,
+      },
+    });
+    expect(attempt.status()).toBe(200);
+    const advanced = await page.request.post(`/api/v1/practice-sessions/${completedId}/advance`, {
+      headers: ownerHeaders(state.ownerSessionId), data: { position: state.cursor },
+    });
+    expect(advanced.status()).toBe(200);
+    state = await advanced.json() as PracticeState;
+  }
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Practice complete", exact: true })).toBeVisible();
+
+  const navigation = page.getByRole("navigation", { name: "Primary navigation" });
+  await navigation.getByRole("link", { name: "Lessons", exact: true }).click();
+  await expect(page.getByText("Your last result is saved", { exact: true })).toBeVisible();
+  await expect(page.getByText(/choose any available follow-up actions/)).toBeVisible();
+  await scan(page);
+  await page.getByRole("link", { name: "View saved result", exact: true }).click();
+  await expect(page).toHaveURL(`/practice?session=${completedId}`);
+  await expect(page.getByRole("heading", { name: "Practice complete", exact: true })).toBeVisible();
+
+  await navigation.getByRole("link", { name: "Lessons", exact: true }).click();
+  await page.getByRole("button", { name: "Start Talking to and about groups", exact: true }).click();
+  await page.waitForURL(/\/practice\?session=[0-9a-f-]+$/);
+  const nextId = new URL(page.url()).searchParams.get("session")!;
+  expect(nextId).not.toBe(completedId);
+  await expect(page.getByRole("button", { name: "Session introduction", exact: true })).toBeVisible();
+  expect((await readPractice(page.request, completedId)).state).toBe("completed");
 });
 
 test("an unknown route is safe and returns to Lessons without starting learning", async ({ page }) => {

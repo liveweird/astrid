@@ -14,7 +14,7 @@ import {
   preparePracticeCreation, profileKey,
 } from "../practice/practiceProfiles";
 import {
-  PracticePersistenceError, savedPracticeId, saveRunWithCreation,
+  PracticePersistenceError, savedPractice, saveRunWithCreation, type SavedPractice,
 } from "../practice/practiceRecovery";
 import classes from "./Lessons.module.css";
 
@@ -135,25 +135,29 @@ function ReviewRow({ profile, busy, pending, resumeId, choiceRef, onCancel, onSt
     choiceRef={choiceRef} onCancel={onCancel} onStart={onStart} onStartNew={onStartNew} />;
 }
 
-function LessonsHeader({ resumeId }: { resumeId: string | null }) {
+function LessonsHeader({ saved }: { saved: SavedPractice | null }) {
   return (
     <Box component="header" className={classes.pageHeader}>
       <Title order={1}>Learn Danish</Title>
       <Text c="dimmed" mt="xs" className={classes.intro}>
         Learn to read and write Danish through short, guided lessons.
       </Text>
-      {resumeId ? (
+      {saved ? (
         <Paper withBorder p="md" mt="lg" className={classes.resumePanel}>
           <Group justify="space-between" align="center" className={classes.resumeLayout}>
             <Group gap="sm" wrap="nowrap">
               <IconBookmark size={20} aria-hidden="true" className={classes.resumeIcon} />
               <Box>
-                <Text fw={650}>Continue where you left off</Text>
-                <Text size="sm" c="dimmed">Your exact practice run is saved, including pending work.</Text>
+                <Text fw={650}>{saved.completed ? "Your last result is saved" : "Continue where you left off"}</Text>
+                <Text size="sm" c="dimmed">
+                  {saved.completed
+                    ? "Review your result and choose any available follow-up actions."
+                    : "Your exact practice run is saved and ready to continue."}
+                </Text>
               </Box>
             </Group>
-            <Button component={RouterLink} to={`/practice?session=${encodeURIComponent(resumeId)}`}>
-              Resume saved practice
+            <Button component={RouterLink} to={`/practice?session=${encodeURIComponent(saved.practiceSessionId)}`}>
+              {saved.completed ? "View saved result" : "Resume saved practice"}
             </Button>
           </Group>
         </Paper>
@@ -184,9 +188,20 @@ function CourseOutline() {
   );
 }
 
+function useSavedPractice() {
+  const [saved, setSaved] = useState(savedPractice);
+  useEffect(() => {
+    const refresh = () => setSaved(savedPractice());
+    window.addEventListener("storage", refresh);
+    return () => window.removeEventListener("storage", refresh);
+  }, []);
+  return [saved, setSaved] as const;
+}
+
 export default function Lessons() {
   const navigate = useNavigate();
-  const [resumeId] = useState(savedPracticeId);
+  const [saved, setSaved] = useSavedPractice();
+  const resumeId = saved?.practiceSessionId ?? null;
   const [pending, setPending] = useState<PracticeProfile | null>(null);
   const [pendingReview, setPendingReview] = useState(false);
   const [reviewContext, setReviewContext] = useState<PracticeReviewContext | null>(null);
@@ -205,7 +220,9 @@ export default function Lessons() {
   const choose = (profile: PracticeProfile, trigger: HTMLButtonElement) => {
     setError("");
     setPendingReview(false);
-    if (resumeId) {
+    const currentSaved = savedPractice();
+    setSaved(currentSaved);
+    if (currentSaved && !currentSaved.completed) {
       pendingTriggerRef.current = trigger;
       setPending(profile);
     }
@@ -234,7 +251,9 @@ export default function Lessons() {
   const chooseReview = (event: MouseEvent<HTMLButtonElement>) => {
     setError("");
     setPending(null);
-    if (resumeId) {
+    const currentSaved = savedPractice();
+    setSaved(currentSaved);
+    if (currentSaved && !currentSaved.completed) {
       pendingTriggerRef.current = event.currentTarget;
       setPendingReview(true);
     }
@@ -318,7 +337,7 @@ export default function Lessons() {
 
   return (
     <Stack gap="xl" className={`${themeClasses.playground} ${themeClasses.lessons} ${classes.page}`}>
-      <LessonsHeader resumeId={resumeId} />
+      <LessonsHeader saved={saved} />
 
       {error && <Alert ref={errorRef} tabIndex={-1} icon={<IconAlertCircle size={18} />} color="red" role="alert">{error}</Alert>}
 

@@ -13,11 +13,16 @@ export function useExerciseFocus(attempt: Attempt | null, exercise: Exercise | n
   return [headingRef, requestFocus] as const;
 }
 
-export function useRequestedFocus<T extends HTMLElement>() {
+export function useRequestedFocus<T extends HTMLElement>({ revealStart = false } = {}) {
   const targetRef = useRef<T>(null);
   const [request, setRequest] = useState(0);
   useEffect(() => {
-    if (request > 0) targetRef.current?.focus();
-  }, [request]);
+    if (request === 0) return;
+    const target = targetRef.current;
+    if (revealStart) {
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "start", inline: "nearest" });
+    } else target?.focus();
+  }, [request, revealStart]);
   return [targetRef, () => setRequest((current) => current + 1)] as const;
 }

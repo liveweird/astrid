@@ -116,7 +116,7 @@ export default function Playground() {
   const [exerciseHeadingRef, requestExerciseFocus] = useExerciseFocus(attempt, exercise);
   const [errorAlertRef, requestErrorFocus] = useRequestedFocus<HTMLDivElement>();
   const [uncertainAlertRef, requestUncertainFocus] = useRequestedFocus<HTMLDivElement>();
-  const [feedbackRef, requestFeedbackFocus] = useRequestedFocus<HTMLDivElement>();
+  const [feedbackRef, requestFeedbackFocus] = useRequestedFocus<HTMLDivElement>({ revealStart: true });
   const [matchingRef, requestMatchingFocus] = useRequestedFocus<HTMLDivElement>(); const [gapRef, requestGapFocus] = useRequestedFocus<HTMLDivElement>();
   const generate = async (nextFormat: string, nextSeed: number, nextIndex: number, knownCatalog = catalog) => {
     if (!knownCatalog) return;
@@ -297,7 +297,8 @@ export default function Playground() {
               />
               {hintVisible && <Alert color="gray" icon={<IconBulb size={18} />}>{exercise.hint}</Alert>}
               {attempt && (
-                <FeedbackPanel attempt={attempt} exercise={exercise} focusRef={feedbackRef} tileResponse={isOrder(exercise)} />
+                <FeedbackPanel attempt={attempt} exercise={exercise} focusRef={feedbackRef}
+                  tileResponse={isOrder(exercise)} explanationFirst={isMatching(exercise)} />
               )}
               <Group justify="space-between" className={classes.exerciseActions}>
                 <Button

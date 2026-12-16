@@ -24,6 +24,12 @@ const PREFIX = "astrid.practice.v1";
 const LATEST_KEY = `${PREFIX}.latest`;
 const RUN_PREFIX = `${PREFIX}.run.`;
 const OUTBOX_PREFIX = `${PREFIX}.outbox.`;
+const COMPLETED_PREFIX = `${PREFIX}.completed.`;
+
+export type SavedPractice = {
+  practiceSessionId: string;
+  completed: boolean;
+};
 
 export class PracticePersistenceError extends Error {
   constructor(message = "This browser could not save recovery data. The operation was not sent.") {
@@ -66,6 +72,10 @@ function runKey(practiceSessionId: string) {
 
 function outboxKey(entry: Pick<PracticeOutboxEntry, "practiceSessionId" | "kind" | "identity">) {
   return `${OUTBOX_PREFIX}${entry.practiceSessionId}.${entry.kind}.${entry.identity}`;
+}
+
+function completedKey(practiceSessionId: string) {
+  return `${COMPLETED_PREFIX}${practiceSessionId}`;
 }
 
 export function saveRunRecovery(run: PracticeRunRecovery) {
@@ -114,17 +124,53 @@ function latestRunRecoveryEntry(): { pointer: string; run: PracticeRunRecovery }
   return run ? { pointer: id, run } : null;
 }
 
-export function savedPracticeId() {
+function validatedLatestRun() {
+  const entry = latestRunRecoveryEntry();
+  const run = entry?.run;
+  if (!run || typeof run.practiceSessionId !== "string" || typeof run.ownerSessionId !== "string" ||
+    typeof run.focusId !== "string" || typeof run.planRevision !== "string" ||
+    !Number.isSafeInteger(run.seed) || run.seed < 0 || entry.pointer !== run.practiceSessionId ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+      .test(run.practiceSessionId)) return null;
+  return run;
+}
+
+export function savedPractice(): SavedPractice | null {
+  let run: PracticeRunRecovery | null;
+  try { run = validatedLatestRun(); } catch { return null; }
+  if (!run) return null;
+  const resumable = { practiceSessionId: run.practiceSessionId, completed: false };
   try {
-    const entry = latestRunRecoveryEntry();
-    const run = entry?.run;
-    if (!run || typeof run.practiceSessionId !== "string" || typeof run.ownerSessionId !== "string" ||
-      typeof run.focusId !== "string" || typeof run.planRevision !== "string" ||
-      !Number.isSafeInteger(run.seed) || run.seed < 0 || entry.pointer !== run.practiceSessionId) return null;
-    return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(run.practiceSessionId)
-      ? run.practiceSessionId : null;
+    const completed = parse<{ ownerSessionId?: unknown; practiceSessionId?: unknown }>(
+      safeGet(completedKey(run.practiceSessionId)),
+    );
+    if (completed?.ownerSessionId !== run.ownerSessionId ||
+      completed.practiceSessionId !== run.practiceSessionId) return resumable;
+    const outboxPrefix = `${OUTBOX_PREFIX}${run.practiceSessionId}.`;
+    for (let index = 0; index < localStorage.length; index += 1) {
+      if (localStorage.key(index)?.startsWith(outboxPrefix)) return resumable;
+    }
+    return { practiceSessionId: run.practiceSessionId, completed: true };
   } catch {
-    return null;
+    return resumable;
+  }
+}
+
+export function savedPracticeId() {
+  try { return validatedLatestRun()?.practiceSessionId ?? null; } catch { return null; }
+}
+
+export function noteCompletedPractice(session: { id: string; ownerSessionId: string; state: string }) {
+  if (session.state !== "completed") return;
+  try {
+    const run = loadRunRecovery(session.id);
+    if (!run || run.practiceSessionId !== session.id || run.ownerSessionId !== session.ownerSessionId) return;
+    localStorage.setItem(completedKey(session.id), JSON.stringify({
+      ownerSessionId: session.ownerSessionId,
+      practiceSessionId: session.id,
+    }));
+  } catch {
+    // Completion is already confirmed by the server. An optional browser receipt must not hide it.
   }
 }
 
@@ -166,5 +212,6 @@ export function listOutbox(practiceSessionId: string): PracticeOutboxEntry[] {
 export function abandonRun(practiceSessionId: string) {
   for (const entry of listOutbox(practiceSessionId)) removeOutboxEntry(entry);
   localStorage.removeItem(runKey(practiceSessionId));
+  localStorage.removeItem(completedKey(practiceSessionId));
   if (localStorage.getItem(LATEST_KEY) === practiceSessionId) localStorage.removeItem(LATEST_KEY);
 }

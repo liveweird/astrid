@@ -17,7 +17,7 @@ import {
   profileKey, validateProfiles,
 } from "./practiceProfiles";
 import {
-  type PracticeOutboxEntry, type PracticeRunRecovery, saveOutboxEntry, saveRunWithCreation,
+  noteCompletedPractice, type PracticeOutboxEntry, type PracticeRunRecovery, saveOutboxEntry, saveRunWithCreation,
 } from "./practiceRecovery";
 import { useInitialPracticeRecovery } from "./useInitialPracticeRecovery";
 import { isVocabularyPractice } from "./vocabularyPracticeRun";
@@ -110,7 +110,7 @@ export default function Practice() {
   const generationRef = useRef(0), chooserReturnErrorRef = useRef(""); useEffect(() => () => { generationRef.current += 1; }, []);
 
   const applyState = (next: PracticeSession, preserveDraft = false) => {
-    setSession(next);
+    noteCompletedPractice(next); setSession(next);
     if (preserveDraft && sameCurrentAnswer(session, next)) return;
     const item = next.items.find((candidate) => candidate.position === next.cursor);
     setAttempt(item?.lastAttempt ?? null);
