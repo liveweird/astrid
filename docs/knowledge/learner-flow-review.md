@@ -149,3 +149,5 @@ The user selected the Repeat and Cancel focus corrections. **Repeat this session
 Cancelling **Start new practice** during an active lesson restores focus to that button, with the original URL and draft answer. When a pending operation has an alert, cancelling restores focus to the alert so the learner can retry the same operation.
 
 Chromium and WebKit verified the confirmation and active cancellation at 390 × 844 and 320 × 844 with 200% text. The focused controls cleared the fixed header, the Repeat actions followed the heading in keyboard order, and Axe passed on the checked screens. Starting Repeat created one new work-and-study run with the expected lesson and required introduction. The retained revision-one profile also passed a component test for starting its current revision-two plan while preserving the original run.
+
+[Astrid v0.26.3](https://github.com/liveweird/astrid/releases/tag/v0.26.3) was published from annotated tag source `fe1ef7e`. All five [exact-master CI jobs](https://github.com/liveweird/astrid/actions/runs/49687936331) passed. BL-077 tracks the completed-run message in Lessons, and BL-078 tracks standalone matching feedback focus.
